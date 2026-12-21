@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite iDOP-Rank if you use this software. Record the revision used in your analysis."
+type: software
+title: "iDOP-Rank"
+authors:
+  - family-names: Qian
+    given-names: Zishan
+  - family-names: Wu
+    given-names: Rongling
+abstract: "Prioritize low-degree nodes alongside hubs and trace individual transfers on a directed biological network."
+keywords:
+  - biological networks
+  - network analysis
+  - proteomics
+  - node ranking

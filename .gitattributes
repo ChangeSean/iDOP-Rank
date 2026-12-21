@@ -1,0 +1,2 @@
+# Preserve checksums across platforms, including on Windows.
+* -text
