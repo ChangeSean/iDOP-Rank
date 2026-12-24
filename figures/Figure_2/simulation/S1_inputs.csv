@@ -1,0 +1,4 @@
+method,relative_hits,log_hits,shared_log_hits,relative_only_vs_log,log_only_vs_relative,shared_log_picks,relative_above_log,tied_with_log,relative_below_log,standardized_hits,shared_standardized_hits,relative_only_vs_standardized,standardized_only_vs_relative,shared_standardized_picks,relative_above_standardized,tied_with_standardized,relative_below_standardized
+idop_rank,3966,3557,1955,2011,1602,7635,1434,5495,1071,3665,1943,2023,1722,7672,1467,5347,1186
+ppr,3903,3555,1982,1921,1573,7801,1384,5543,1073,3559,1907,1996,1652,8025,1455,5427,1118
+symmetric,3956,3579,1949,2007,1630,7582,1419,5494,1087,3646,1927,2029,1719,7653,1483,5326,1191

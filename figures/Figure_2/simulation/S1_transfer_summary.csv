@@ -1,0 +1,6 @@
+status,nominations,true_low_hits,other_hits,misses,outside_both_nominations,outside_both_hits
+initial,16000,3943,3415,8642,15008,3712
+final,16000,3966,3359,8675,15154,3763
+retained,14508,3641,3051,7816,13688,3441
+added,1492,325,308,859,1466,322
+lost,1492,302,364,826,1320,271

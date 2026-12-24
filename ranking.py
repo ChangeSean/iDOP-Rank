@@ -1,4 +1,4 @@
-"""iDOP-Rank and comparison methods from a saved graph and a nonnegative abundance contrast.
+"""iDOP-Rank and comparison methods from a saved graph and a nonnegative initial score vector.
 
 Matrix rows are targets and columns are sources. No phenotype annotations
 are arguments to these functions.
@@ -7,7 +7,6 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
-from scipy.stats import rankdata
 
 def graph(genes, edges):
     genes = pd.Index(genes)
@@ -23,7 +22,7 @@ def graph(genes, edges):
 def idop_rank(g, p, strength=0.1):
     """iDOP-Rank scores and transfers by accelerated gradient for the anchored one-sided quadratic objective."""
     t, s = g.nonzero()
-    w = strength*g.data
+    w = np.full(len(t), strength)
     n = len(p)
     d = np.bincount(t, w, n) + np.bincount(s, w, n)
     L = 1.0 + 2.0*d.max()
@@ -58,7 +57,7 @@ def walks(g, p):
         x = y
     raise ArithmeticError("PageRank did not converge")
 
-def scores(g, p, edges=None):
+def scores(g, p):
     if p.min() < 0 or not np.isfinite(p).all() or p.sum() <= 0:
         raise ValueError("Invalid prior")
     q = g.maximum(g.T)
@@ -71,15 +70,4 @@ def scores(g, p, edges=None):
     values = dict(degree=g.getnnz(axis=0)+g.getnnz(axis=1),
                   idop_rank=f, pagerank=pr, ppr=ppr,
                   symmetric=symmetric(.1))
-    if edges is not None and 'weight' in edges:
-        # The graph was created from the same endpoints. Use its row order.
-        v = edges.weight.abs().to_numpy()
-        cap = sparse.csr_matrix((v/v.mean(),(edges.t_idx,edges.s_idx)),shape=g.shape)
-        cap.eliminate_zeros()
-        # Weighted iDOP-Rank scales each transfer by normalized edge magnitude.
-        values['weighted'] = idop_rank(cap,p)[0]
-        values['ge_fixed'] = values['symmetric']
-        grid = [(1./a-1)/np.median(degree) for a in (.90,.75,.50,.25,.10)]
-        avg = np.mean([rankdata(-symmetric(lam),method='average') for lam in grid],axis=0)
-        values['ge_average'] = len(p)+1.-avg
     return values, inc, sent

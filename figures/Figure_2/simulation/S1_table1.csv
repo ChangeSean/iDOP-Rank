@@ -1,0 +1,13 @@
+method,initial,networks,slots,low_hits,outside_both_hits
+iDOP-Rank,rel_control,8000,16000,3966,3763
+iDOP-Rank,delta_log,8000,16000,3557,3413
+iDOP-Rank,cohen_log,8000,16000,3665,3543
+Input alone,rel_control,8000,16000,3943,3712
+Input alone,delta_log,8000,16000,3583,3394
+Input alone,cohen_log,8000,16000,3737,3531
+Personalized PageRank,rel_control,8000,16000,3903,3621
+Personalized PageRank,delta_log,8000,16000,3555,3289
+Personalized PageRank,cohen_log,8000,16000,3559,3212
+Regularized Laplacian,rel_control,8000,16000,3956,3758
+Regularized Laplacian,delta_log,8000,16000,3579,3434
+Regularized Laplacian,cohen_log,8000,16000,3646,3528

@@ -56,15 +56,10 @@ def nominate(links, priors, hubs, low, out):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--edges',type=Path,help='CSV with source,target')
-    parser.add_argument('--prior',type=Path,help='CSV with gene,abundance and optional symbol,eligible')
-    parser.add_argument('--hubs',type=int,help='Number of positions above median degree')
-    parser.add_argument('--low',type=int,help='Number of positions at or below median degree')
+    parser.add_argument('--edges',required=True,type=Path,help='CSV with source,target')
+    parser.add_argument('--prior',required=True,type=Path,help='CSV with gene,abundance and optional symbol,eligible')
+    parser.add_argument('--hubs',required=True,type=int,help='Number of positions above median degree')
+    parser.add_argument('--low',required=True,type=int,help='Number of positions at or below median degree')
     parser.add_argument('--out',type=Path,default=ROOT/'example_output')
     args=parser.parse_args()
-    settings=[args.edges,args.prior,args.hubs,args.low]
-    if all(v is None for v in settings):
-        settings=[ROOT/'inputs/isolates_edges.csv.gz', ROOT/'inputs/example_prior.csv',141,47]
-    elif any(v is None for v in settings):
-        parser.error("Provide all of --edges, --prior, --hubs and --low or run the built-in example.")
-    nominate(*settings,args.out)
+    nominate(args.edges, args.prior, args.hubs, args.low, args.out)

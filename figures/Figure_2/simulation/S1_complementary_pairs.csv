@@ -1,0 +1,4 @@
+comparator,idop_hits,comparator_hits,difference,per_200,lo_95_pointwise,hi_95_pointwise,networks_more,networks_fewer
+Input,3763,3712,51,0.63750,0.11250,1.16250,254,203
+PPR,3763,3621,142,1.77500,1.06250,2.48750,503,363
+RL,3763,3758,5,0.06250,-0.18750,0.32500,57,52

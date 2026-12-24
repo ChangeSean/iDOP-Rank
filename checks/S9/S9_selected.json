@@ -1,0 +1,12 @@
+[
+  {
+    "structure": "narrow",
+    "reporters": "terminal",
+    "regime": "supplied"
+  },
+  {
+    "structure": "modular",
+    "reporters": "any",
+    "regime": "inferred"
+  }
+]

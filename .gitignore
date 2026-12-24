@@ -19,3 +19,5 @@ Thumbs.db
 /recomputed/
 /robustness/*.csv
 /robustness/*.png
+!/figures/Figure_2/simulation/*.npz
+!/figures/Figure_2/simulation/*.csv.gz

@@ -1,6 +1,6 @@
 # Data sources and permissions
 
-This source distribution includes a synthetic demonstration. The manuscript data package is separate. Access to study inputs and redistribution are governed by the terms of each original provider.
+This source distribution includes a synthetic demonstration and the simulated network data for Figure 2. The manuscript data package is separate. Access to study inputs and redistribution are governed by the terms of each original provider.
 
 | Source | Role |
 | --- | --- |
@@ -9,6 +9,4 @@ This source distribution includes a synthetic demonstration. The manuscript data
 | [Gonçalves et al. (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9387775/) | ProCan proteomes |
 | [DepMap Public 24Q4](https://doi.org/10.25452/figshare.plus.27993248.v1) and [DepMap](https://depmap.org/portal/) 23Q4 | CRISPR gene effects and cell line annotations |
 
-The `DICTIONARY.md` file in the manuscript supplement provides the processing boundaries for each analysis. No raw study records, derived study tables, or manuscript files are included in this code distribution.
-
-The Python packages listed in `requirements.txt` and `robustness/requirements.txt` are installed separately under their respective licences. No software licence is granted by this notice.
+The table guides in the manuscript supplement give the processing boundaries for each analysis. This code distribution contains no participant-level or yeast study data, derived empirical tables or manuscript files. The simulated examples, synthetic knockout lists and corresponding plotting inputs are included for offline testing. The third-party packages in the requirements files are installed under their respective licences.

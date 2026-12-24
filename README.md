@@ -54,6 +54,19 @@ print(r, received, sent)
 
 ## Reproduce the paper
 
-The [reproduction guide](REPRODUCIBILITY.md) explains how to use the separate `iDOP_supplement.zip` to regenerate the yeast nominations and Tables S1–S7. The [validation record](VALIDATION.md) lists the checks and expected results. The [data sources](THIRD_PARTY_NOTICES.md), [file provenance](SOURCE_PROVENANCE.json) and [AI disclosure](AI_USE.md) accompany the analysis code.
+The current analysis uses a relative difference in means on the linear abundance scale. The default is `abs(mean_focal - mean_reference) / mean_reference`. The reference mean must be positive. The function `initial_score.py` also offers absolute log contrasts and standardized effects. For yeast, the analysis combines stratum-specific means with the weights in the supplement. The `abundance` field in the command-line input holds a starting score that the user supplies.
 
-The manuscript uses **iDOP-Rank**. Python and table files use `idop_rank`. A machine-readable software citation is available in [CITATION.cff](CITATION.cff).
+**Reproduce Figure 2 from the bundled simulations** with two low-degree nominations per network. These commands recompute the paired intervals, check the recorded counts and draw the figure without downloading a study dataset.
+
+~~~sh
+python -m pip install -r requirements-figures.txt
+python -B figures/Figure_2/replay.py
+~~~
+
+**Verify Tables S1–S9** with the separate supplementary data archive supplied with the manuscript.
+
+~~~sh
+python -B workflow.py reproduce --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/paper
+~~~
+
+See the [reproduction guide](REPRODUCIBILITY.md) for analysis boundaries, dependencies and optional settings. The [expected results](VALIDATION.md), [data sources](THIRD_PARTY_NOTICES.md), [source provenance](SOURCE_PROVENANCE.json), [AI disclosure](AI_USE.md) and [software citation](CITATION.cff) accompany the analysis code.

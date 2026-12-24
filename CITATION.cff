@@ -13,3 +13,5 @@ keywords:
   - network analysis
   - proteomics
   - node ranking
+version: "1.0.0"
+repository-code: "https://github.com/ChangeSean/iDOP-Rank"

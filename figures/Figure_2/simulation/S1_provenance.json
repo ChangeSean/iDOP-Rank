@@ -1,0 +1,22 @@
+{
+  "source": "method_benchmarks/initial_score_search/joint/test.npz",
+  "sha256": "4b4e8663c0ebfed3dd544e941668f904a9a993420dc21d118ab5273555e1f7ef",
+  "seeds": "110000 through 117999 inclusive",
+  "networks": 8000,
+  "slots": 16000,
+  "matched_nomination_pairs": 24000,
+  "inference_samples": 120,
+  "contrast_samples": 48,
+  "controls": 24,
+  "exposed": 24,
+  "precision": 0.10613377895615354,
+  "recall": 0.4395326703352787,
+  "input": "absolute difference in arithmetic means divided by control mean",
+  "mean_eligible": 38.87,
+  "uniform_expected_hits": 1321.7970988308425,
+  "bootstrap_seed": 14971,
+  "bootstrap_draws": 5000,
+  "interval": "2.5th and 97.5th percentiles of paired resamples of entire networks. Pointwise. Unit is one pair of supplementary places.",
+  "ranking": "Graph choice for scoring does not change the eligible pool, fixed hubs or truth. Degree ordering is always based on the inferred graph. Ordinary PageRank uses the scoring graph.",
+  "ties": "SHA-256 hash in ascending order breaks ties. Outside both requires being strictly below the second-highest values of both degree and ordinary PageRank in the pool."
+}
