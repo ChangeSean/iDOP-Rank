@@ -8,6 +8,7 @@ import pandas as pd
 from scipy.sparse import csr_matrix
 
 from ranking import idop_rank
+from retention import local_bounds
 
 
 def load(path, columns):
@@ -49,7 +50,7 @@ def rank_crossings(initial, final_rank):
     return passed
 
 
-def analyze(nodes, edges, quota, out, targets=None, strength=0.1):
+def analyze(nodes, edges, quota, out, targets=None, strength=0.1, retention_only=False):
     out = Path(out)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError("Choose a new or empty output directory.")
@@ -138,35 +139,57 @@ def analyze(nodes, edges, quota, out, targets=None, strength=0.1):
     ]
     results = []
     buffer = 1e-8 * max(1.0, float(p.max()))
+    skipped = 0
+    if retention_only:
+        columns.extend(["local_drop_bound", "local_limit", "local_certified_retained", "refit_performed"])
+        tested = np.full_like(margins, np.nan)
+        tested[selected] = margins[selected]
+        bounds = local_bounds(p, r, source, target, tested, strength)
     for i in selected:
         incoming = np.flatnonzero(target == i)
         positive = incoming[active[incoming]]
         cases = [("single_active", np.array([j])) for j in positive]
         # Keep both joint labels even when they involve exactly the same set of edges.
-        if positive.size:
+        if positive.size and not retention_only:
             cases.append(("joint_active", positive))
-        if incoming.size:
+        if incoming.size and not retention_only:
             cases.append(("all_incoming", incoming))
         for mode, cut in cases:
             amount = flow[cut].sum()
             cert = None
             if mode == "single_active" and np.isfinite(margins[i]):
                 cert = bool(margins[i] > 2 * amount + buffer)
+            row = [
+                genes[i], mode, genes[source[cut[0]]] if mode == "single_active" else None,
+                json.dumps(genes[source[cut]].tolist(), ensure_ascii=False),
+                len(cut), amount, amount / inc[i] if inc[i] > 0 else None, margins[i], cert,
+            ]
+            extra = []
+            if retention_only:
+                e = cut[0]
+                skip = bool(bounds["local"][e])
+                extra = [bounds["drop_bound"][e], bounds["local_limit"][e], skip, not skip]
+                if skip:
+                    # Only membership follows from the certificate.
+                    results.append(row + [after[i], None, None, True, True, False, r[i]]
+                                   + [None] * 7 + extra)
+                    skipped += 1
+                    continue
             mask = keep.copy()
             mask[cut] = False
             y, got, paid, changed, pos, _ = solve(mask)
             retained = pos[i] <= quota
             if cert and not retained:
                 raise AssertionError(f"Retention certificate failed for {genes[i]}")
-            results.append([
-                genes[i], mode, genes[source[cut[0]]] if mode == "single_active" else None,
-                json.dumps(genes[source[cut]].tolist(), ensure_ascii=False),
-                len(cut), amount, amount / inc[i] if inc[i] > 0 else None, margins[i], cert,
+            results.append(row + [
                 after[i], pos[i], pos[i] - after[i], finish[i], retained, finish[i] and not retained,
                 r[i], y[i], y[i] - r[i], got[i], paid[i], (changed > 0).sum(),
                 ((changed > 0) & ~active).sum(), y.sum() - p.sum(),
-            ])
+            ] + extra)
     cuts = pd.DataFrame(results, columns=columns)
+    if retention_only:
+        for col in ("rank_after", "rank_loss", "active_edges_after", "newly_active_edges"):
+            cuts[col] = cuts[col].astype("Int64")
     summary = {
         "nodes": len(genes), "edges": len(b), "active_edges": int(active.sum()),
         "strength": strength, "eligible": len(pool), "quota": quota,
@@ -178,10 +201,13 @@ def analyze(nodes, edges, quota, out, targets=None, strength=0.1):
         "total_score_residual": float(r.sum() - p.sum()),
         "max_abs_node_residual": float(a.balance_residual.abs().max()),
         "sum_received_minus_sent": float(inc.sum() - sent.sum()),
-        "certificate_buffer": buffer, "deletion_solves": len(cuts),
-        "single_active_solves": int(cuts.scenario.eq("single_active").sum()),
+        "certificate_buffer": buffer, "deletion_solves": len(cuts) - skipped,
+        "single_active_solves": int(cuts.scenario.eq("single_active").sum()) - skipped,
         "certified_retained": int(cuts.certified_retained.eq(True).sum()),
     }
+    if retention_only:
+        summary.update(retention_only=True, single_active_tests=len(cuts),
+                       local_certified_retained=skipped, skipped_refits=skipped)
     out.mkdir(parents=True, exist_ok=True)
     for filename, frame in (("nodes", a), ("edges", b), ("deletions", cuts)):
         frame.to_csv(out / (filename + ".csv"), index=False, lineterminator="\n")
@@ -197,12 +223,17 @@ def main():
     parser.add_argument("--quota", type=int, required=True, help="Fixed number of eligible nominations")
     parser.add_argument("--target", action="append", help="Eligible gene to test; repeat for several. Default: entrants.")
     parser.add_argument("--strength", type=float, default=0.1, help="Common penalty coefficient (default 0.1)")
+    parser.add_argument("--retention-only", action="store_true",
+                        help="Single active inputs only. Skip refits when the local bound guarantees retention.")
     parser.add_argument("--out", type=Path, required=True, help="New or empty results folder")
     args = parser.parse_args()
     try:
-        info = analyze(args.nodes, args.edges, args.quota, args.out, args.target, args.strength)
+        info = analyze(args.nodes, args.edges, args.quota, args.out, args.target, args.strength,
+                       retention_only=args.retention_only)
     except (ValueError, OSError, ArithmeticError) as error:
         parser.error(str(error))
+    if args.retention_only:
+        print(f"{info['skipped_refits']} of {info['single_active_tests']} single-edge refits skipped.")
     print(f"{len(info['entrants'])} entrants, {info['deletion_solves']} deletions recomputed, "
           f"score sum residual {info['total_score_residual']:.3g}. Results in {args.out}")
 

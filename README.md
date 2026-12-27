@@ -16,15 +16,17 @@ python -B EdgeTool/edge_tool.py --nodes EdgeTool/example/nodes.csv --edges EdgeT
 
 For each entrant, compare the original transfer with the recipient’s score loss after solving again. The two quantities differ because the remaining edges adjust. [The largest-transfer check](checks/S11/certify_top.py) tests a sufficient condition, bounds the drops and verifies an exact counterexample.
 
+If the only question is whether the recipient keeps its place, append `--retention-only` and choose a fresh output folder. The [local bound](EdgeTool/retention.py) tests each active input separately. EdgeTool refits only unresolved cases and omits joint deletions. Scores and ranks after deletion stay blank for skipped refits. In the yeast and ProCan analyses, this test certified 979 of 994 retained nominations across 1,167 single-edge deletions.
+
 ## Rebuild the edge analysis
 
-Use the separate manuscript data ZIP. This command rebuilds all seven Table S11 files from the original graph and node records, without reading the archived S11 results.
+Use the separate manuscript data ZIP. This command rebuilds all eight Table S11 files from the original graph and node records, without reading the archived S11 results.
 
 ~~~sh
 python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
 ~~~
 
-[Results to check](VALIDATION.md) include selection after deletion and the ordering of score losses. See [S11](checks/S11/README.md) for the fields and [S10](checks/S10/README.md) for the ranking comparisons. The [current plotting scripts](figures/current/) follow Figures 1–6 and S1.
+[Results to check](VALIDATION.md) include selection after deletion and the ordering of score losses. See [S11](checks/S11/README.md) for the fields and [S10](checks/S10/README.md) for the ranking comparisons. The [current plotting scripts](figures/current/) follow Figures 1–6 and S1. [Figure 2](figures/current/Figure_2/plot.py) compares edge choices and shows how the retention bounds perform against full refits.
 
 ## Run a small example
 

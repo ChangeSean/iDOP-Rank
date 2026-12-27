@@ -6,7 +6,19 @@ The example uses 160 samples and 24 synthetic nodes. With the bundled inputs it 
 
 There are 248 new nominations across yeast and ProCan. Ten have zero active inputs. Removing the largest active input displaced 68 of 213 with multiple inputs and 2 of 25 with a single input. These 70 exits, the 78 exits seen only after joint deletion and the 100 retained nominations partition the 248 entrants.
 
-Among the 213 entrants with multiple active inputs, the fixed ratio above 1.1175 identifies 181 cases. Accounting for the number of active inputs identifies 182. Residual bounds identify 205. Full refitting confirms that the largest incoming transfer produced the largest score drop in all 213 cases. The counterexample in the verification script shows why this observation cannot be assumed for a new graph. The separate retention bound certifies 629 of 1,167 individual edge deletions.
+For the 213 entrants with multiple active inputs, the fixed ratio above 1.1175 identifies 181 cases. The count-dependent threshold in Figure 2c identifies 182. Residual bounds identify 205, including these 182. Full refitting resolves the other eight. The largest incoming transfer produced the largest score drop in all 213 cases. The counterexample in the verification script shows why this observation cannot be assumed for a new graph.
+
+Figure 2d chooses one active edge per entrant. Choosing the highest initial score of the source identified 160 maximum drops and 62 shortlist exits. Choosing the largest transfer identified 213 maximum drops and 68 exits. Uniform choice gives 32.154 expected exits by exact enumeration.
+
+Figure 2e instead counts all 1,167 individual deletions. Full refits give 994 retentions and 173 exits. The certificates below use the original graph and scores. Each row includes all cases from earlier rows.
+
+| Retention criterion | Certified | Unresolved |
+| --- | ---: | ---: |
+| Twice the transfer | 629 | 538 |
+| Positive input count | 880 | 287 |
+| Local transfers and counts | 979 | 188 |
+
+All 979 locally certified cases retained the recipient. Refitting the remaining 188 gave 15 retentions and all 173 exits. The optional [timing experiment](checks/S11/S11_timing.md) compares all 1,167 membership decisions between the two procedures. Wall time varies by machine.
 
 ## Matched simulation benchmark
 

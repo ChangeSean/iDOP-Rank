@@ -42,6 +42,22 @@ def verify_counts(folder):
     require((adaptive == cert.flow_only).all(), "Transfer ratio check disagrees")
     require((~fixed | adaptive).all() and (~adaptive | cert.residual_bound).all(),
             "Certificate sets are inconsistent")
+    edge_keys = keys + ["source"]
+    local = read("local").set_index(edge_keys)
+    edges = read("edges").set_index(edge_keys)
+    require(local.index.is_unique and edges.index.is_unique, "Duplicate deletion queries")
+    require(local.index.sort_values().equals(edges.index.sort_values()), "Different deletion queries")
+    edges = edges.loc[local.index]
+    require(not (local.local & edges.out).any(), "Local certificate failed")
+    require(not ((local.original & ~local.count_only) | (local.count_only & ~local.local)).any(),
+            "Retention certificate sets are inconsistent")
+    require((edges.score_drop <= local.drop_bound + 1e-9).all(), "Drop bound failed")
+    require(local.original.equals(read("margins").set_index(edge_keys).loc[local.index, "certified_retained"]),
+            "Twice-flow checks disagree")
+    # Compare the largest source input with the largest directed transfer.
+    group = local.loc[local.active >= 2].groupby(level=keys)
+    by_input = edges.loc[group.source_input.idxmax().tolist()]
+    by_flow = edges.loc[group.flow0.idxmax().tolist()]
     counts = {
         "entrants": len(entrants),
         "single_input": len(single),
@@ -53,12 +69,27 @@ def verify_counts(folder):
         "adaptive_ratio": int(adaptive.sum()),
         "residual_bound": int(cert.residual_bound.sum()),
         "largest_drop_after_refit": int((multi.top_source == multi.max_drop_source).sum()),
-        "certified_retained": int(read("margins").certified_retained.sum()),
+        "single_edge_queries": len(local),
+        "single_edge_retentions": int((~edges.out).sum()),
+        "single_edge_exits": int(edges.out.sum()),
+        "certified_retained": int(local.original.sum()),
+        "count_only_retained": int(local.count_only.sum()),
+        "local_retained": int(local.local.sum()),
+        "local_unresolved": int((~local.local).sum()),
+        "unresolved_retained": int((~local.local & ~edges.out).sum()),
+        "input_largest_drop": int(by_input.is_max_drop.sum()),
+        "input_exits": int(by_input.out.sum()),
+        "flow_largest_drop": int(by_flow.is_max_drop.sum()),
+        "flow_exits": int(by_flow.out.sum()),
     }
     expected = dict(entrants=248, single_input=25, single_input_exits=2,
                     multiple_inputs=213, multiple_input_exits=68, leading_edge_exits=70,
                     fixed_ratio=181, adaptive_ratio=182, residual_bound=205,
-                    largest_drop_after_refit=213, certified_retained=629)
+                    largest_drop_after_refit=213, single_edge_queries=1167,
+                    single_edge_retentions=994, single_edge_exits=173,
+                    certified_retained=629, count_only_retained=880, local_retained=979,
+                    local_unresolved=188, unresolved_retained=15,
+                    input_largest_drop=160, input_exits=62, flow_largest_drop=213, flow_exits=68)
     require(counts == expected, f"Unexpected S11 totals {counts}")
     return counts
 
@@ -78,8 +109,13 @@ def replay(supplement, out, workers, smoke_test):
         (stage / "S2-S6/ranking.py").write_bytes(solver)
         s11 = stage / "S11"
         s11.mkdir()
+        helper = ROOT / "checks/S11/retention.py"
+        require(helper.read_bytes() == (ROOT / "EdgeTool/retention.py").read_bytes(),
+                "The S11 and EdgeTool retention modules differ.")
+        shutil.copyfile(helper, s11 / helper.name)
         commands = [("check_S11.py", "--write", "--workers", str(workers)),
-                    ("margins.py", "--write"), ("certify_top.py", "--write")]
+                    ("margins.py", "--write"), ("certify_top.py", "--write"),
+                    ("check_attribution.py", "--write")]
         for script, *_ in commands:
             shutil.copyfile(ROOT / "checks/S11" / script, s11 / script)
         jobs = [(s11 / script, args) for script, *args in commands]
@@ -90,7 +126,7 @@ def replay(supplement, out, workers, smoke_test):
 
         out.mkdir(parents=True)
         report = {"manifest_sha256": info["sha256"], "verified_files": len(hashes),
-                  "workers": workers, "checks": []}
+                  "workers": workers, "retention_sha256": digest(helper.read_bytes()), "checks": []}
         for script, args in jobs:
             log = out / (script.stem + ".log")
             print("Running", script.name, flush=True)
@@ -103,21 +139,22 @@ def replay(supplement, out, workers, smoke_test):
 
         report["counts"] = verify_counts(s11)
         report["outputs"] = {}
-        for name in ("entrants", "edges", "checks", "summary", "margins", "top_candidates", "top_edges"):
+        for name in ("entrants", "edges", "checks", "summary", "margins", "top_candidates", "top_edges", "local"):
             path = s11 / f"S11_{name}.csv"
             shutil.copyfile(path, out / path.name)
             report["outputs"][path.name] = digest(path.read_bytes())
         (out / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print("Removing the leading edge displaced 68/213 with multiple inputs and 2/25 with one input, 70 in total.")
         print("Largest-drop checks passed for 181 fixed, 182 adaptive, 205 residual and 213 full refits.")
-        print("Verified seven S11 tables in", out.resolve())
+        print("Local bounds certified 979 of 994 retentions. The other 188 queries gave 15 retentions and 173 exits.")
+        print("Verified eight S11 tables in", out.resolve())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--supplement", type=Path, required=True, help="Supplementary Data ZIP")
     parser.add_argument("--out", type=Path, default=Path("recomputed/attribution"),
-                        help="Fresh directory for seven CSV files, logs and verification.json")
+                        help="Fresh directory for eight CSV files, logs and verification.json")
     parser.add_argument("--workers", type=int, default=4, help="Parallel context workers")
     parser.add_argument("--smoke-test", action="store_true", help="Also check EdgeTool against S2 and S5")
     options = parser.parse_args()

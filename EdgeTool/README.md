@@ -44,6 +44,20 @@ The common coefficient `--strength` defaults to 0.1. For an arrow from *j* to *i
 
 For a selected target *i* and a pool larger than *k*, `baseline_margin` equals the target's equilibrium score minus the score at rank *k* + 1 before deleting edges. For a single active incoming edge of flow *f*, `certified_retained` is true when the margin exceeds `2 × f + 1e−8 × max(1, max(p))`. This is a sufficient condition for remaining selected. A false flag leaves membership undecided. Blank flags denote cases outside the criterion. The tool recomputes every listed scenario, including certified cases, and raises an error if a certified target loses its place.
 
+## Test retention without every refit
+
+The default run above reports scores and ranks for every deletion. Add `--retention-only` to test shortlist membership after deleting each active input individually. This mode omits joint deletions.
+
+```sh
+python -B edge_tool.py --nodes example/nodes.csv --edges example/edges.csv --quota 2 --retention-only --out retention-results
+```
+
+For each selected target, `retention.py` bounds the target's loss using its positive inputs and outgoing flows. The bound also accounts for the possible gain of an excluded competitor using the sender's positive outputs. A score margin above this combined limit, including numerical allowances, guarantees retention. Every undecided case gets a full refit. This includes both single deletions in the example, explicit targets outside the shortlist and cases where the quota fills the pool.
+
+In this mode, `deletions.csv` adds four fields. `local_drop_bound` bounds the score loss and `local_limit` includes the competitor gain. Both are blank where the test is inapplicable. A true `local_certified_retained` records a skipped refit. Such rows have `selected_after=true`, `lost_nomination=false` and `refit_performed=false`. Their post-deletion scores, ranks, changes and solver diagnostics are blank. The original `certified_retained` field always denotes the twice-flow rule.
+
+In `summary.json`, `single_active_tests` counts all rows. `skipped_refits` and `local_certified_retained` count the rows settled by the local bound. `deletion_solves` and `single_active_solves` count only actual refits.
+
 ## Verify against the supplementary tables
 
 The synthetic tests are self-contained. The following optional check also reads the released S2 and S5 tables. Pass either the folder containing `S2-S6` or the `S2-S6` folder itself.

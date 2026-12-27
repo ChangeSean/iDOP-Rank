@@ -8,17 +8,24 @@ Use the [repository replay](../../replay_attribution.py) from the project root. 
 python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
 ~~~
 
+The replay creates eight data tables, logs and `verification.json`. It uses the original S2 inputs and repository scripts. The optional smoke test compares [EdgeTool](../../EdgeTool/README.md) in full and `--retention-only` modes. The timing experiment runs separately. Its recorded measurements are in the supplementary archive.
+
 ## From the extracted supplementary archive
 
 Run these commands from the directory containing S11. The script detects
 either `S2-S6/` or `Tables/S2-S6/` alongside `S11/`. It uses Python,
 NumPy, pandas and SciPy with the original `ranking.py` from S2-S6.
 The first command checks the published tables without writing files.
-The second regenerates the four S11 CSV files and verifies them.
+The second regenerates the four full-refit tables and verifies them.
+The remaining commands verify the four derived tables. Add `--write`
+to each of these commands to regenerate the corresponding tables.
 
 ~~~sh
 python -B S11/check_S11.py
 python -B S11/check_S11.py --write
+python -B S11/margins.py
+python -B S11/certify_top.py
+python -B S11/check_attribution.py
 ~~~
 
 Use `--source path/to/S2-S6` for another location or `--workers 1` for
@@ -161,3 +168,17 @@ The other eight were resolved by the full refits recorded in S11_edges.csv.
 Run **python -B S11/margins.py** to verify S11_margins.csv and **python -B S11/margins.py --write** to regenerate it. For a fixed pool and quota k, first_excluded is the equilibrium score at rank k + 1. The baseline_margin column gives the recipient's original score minus that value. A single deletion preserves selection whenever the margin exceeds twice_transfer plus the numerical tolerance. The column certified_retained records whether this sufficient condition holds. The out column records the actual result after refitting. A false certificate flag leaves the outcome open.
 
 The same script verifies the expected number of exits when one positive incoming edge is drawn uniformly per entrant with at least two such edges. It adds the fraction of individual deletions that displaced the recipient within each of these 213 cases. The expected total of 32.154 uses exact enumeration. No random draws are involved. The strongest-edge comparison is descriptive and uses the same data.
+
+## Local retention certificates and Figure 2
+
+`check_attribution.py` reconstructs entrants and bounds from the original S2 scores and graphs before reading the refits. The runner and EdgeTool use identical copies of [retention.py](retention.py). The local test bounds the recipient's loss and the largest possible gain of a previously excluded competitor. A margin above their sum, including numerical allowances, guarantees retention at the fixed quota.
+
+**S11_local.csv** contains one row per active incoming edge. Join it to `S11_edges.csv` by `study`, `context`, `gene` and `source`.
+
+| Fields | Meaning |
+| --- | --- |
+| `active`, `source_input`, `flow0`, `gap` | Number of active inputs at the recipient, initial score of the source, original transfer and margin over the first excluded candidate. |
+| `original`, `count_only`, `local` | Retention under the twice-flow, active input count and local flow tests. Each flag means that the corresponding bound certifies retention. |
+| `drop_bound`, `local_limit` | Upper bound on the recipient's score loss and the combined allowance for that loss and competitor gain. |
+
+[Figure 2](../../figures/current/Figure_2/plot.py) shows rank gains and score changes (a), original transfers and actual score drops (b), cumulative checks on the leading transfer (c), source choice by initial score or transfer (d), individual retention certificates (e) and single or joint deletion outcomes by entrant (f). The local test certifies 979 of 994 retentions. EdgeTool refits the remaining 188 cases in membership-only mode. See the [reproduction guide](../../REPRODUCIBILITY.md) for the plot command and [timing protocol](S11_timing.md) for the four paired runs.

@@ -9,7 +9,7 @@ python -B workflow.py demo --out recomputed/demo
 python -B figures/Figure_2/replay.py --out recomputed/figure2
 ~~~
 
-Choose a new output directory on each run. Verification checks the tracked code and input hashes and runs offline tests. The demo uses synthetic protein measurements and a synthetic prior. This standalone figure replay uses the v1.0.0 layout of the modular simulations. Figure 2 of the current paper shows edge attribution. It rebuilds generating degrees from the original seeds for the complementary endpoint, reads the simulated knockout identities and nomination lists, checks all three paired intervals, and produces Figure_2.pdf, Figure_2.png and preview.png. The example network and plotted matrices are synthetic. The [endpoint guide](figures/Figure_2/endpoint.md) describes the statistics. The individual check commands in that guide can also run in the replay output directory.
+Choose a new output directory on each run. Verification checks the tracked code and input hashes and runs offline tests. The demo uses synthetic protein measurements and a synthetic prior. This standalone figure replay uses the v1.0.0 layout of the modular simulations. It rebuilds generating degrees from the original seeds for the complementary endpoint, reads the simulated knockout identities and nomination lists, checks all three paired intervals, and produces Figure_2.pdf, Figure_2.png and preview.png. The example network and plotted matrices are synthetic. The [endpoint guide](figures/Figure_2/endpoint.md) describes the statistics. The individual check commands in that guide can also run in the replay output directory.
 
 ## Edge analysis and ranking comparisons
 
@@ -17,7 +17,22 @@ Choose a new output directory on each run. Verification checks the tracked code 
 python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
 ~~~
 
-The [S11 replay](checks/S11/README.md) stages verified data and repository code in a temporary folder. It writes seven tables, logs and a verification report in the chosen output folder. The synthetic [EdgeTool example](EdgeTool/README.md) also runs without manuscript data.
+The [S11 replay](checks/S11/README.md) stages verified data and repository code in a temporary folder. It writes eight tables, logs and a verification report in the chosen output folder. The full replay recomputes all deletions to validate the certificates. The optional smoke test checks EdgeTool’s `--retention-only` mode against exhaustive refits. The synthetic [EdgeTool example](EdgeTool/README.md) also runs without manuscript data.
+
+### Current Figure 2 and membership checks
+
+To draw the six attribution panels from the new results, copy the current plotting script into the replay output. It reads `S11_entrants.csv`, `S11_edges.csv`, `S11_margins.csv`, `S11_local.csv` and `S11_top_candidates.csv` there.
+
+~~~sh
+python -B -c "import shutil; shutil.copyfile('figures/current/Figure_2/plot.py', 'recomputed/attribution/plot.py')"
+python -B recomputed/attribution/plot.py
+~~~
+
+The optional timing experiment uses the extracted S2–S6 folder. Replace the path below with the folder containing the original S2 data. Use a fresh output file. The comparison runs four paired trials in one process. See [timing details](checks/S11/S11_timing.md) and [expected counts](VALIDATION.md).
+
+~~~sh
+python -B -E -X utf8 checks/S11/benchmark_retention.py --source ../Tables/S2-S6 --out recomputed/attribution/timing.csv
+~~~
 
 For Table S10, extract the data archive and use the scripts in `checks/S10/` in the extracted `S10/` folder, alongside the numeric records. Follow the [Table S10 instructions](checks/S10/README.md). The original S1–S9 manifest and checks remain fixed.
 

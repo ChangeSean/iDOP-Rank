@@ -60,6 +60,24 @@ def synthetic(work):
     # Quota covers the entire pool. The retention margin is undefined.
     analyze(nodes_path, edges_path, 2, work / "full", ["B"])
     assert frame(work / "full/deletions.csv").baseline_margin.isna().all()
+    # A margin of 0.1233 clears the local limit, but is below twice the flow.
+    nodes_path.write_text("gene,p,eligible\nZ,1.96,1\nB,2,1\nA,3,0\n", encoding="utf-8")
+    subprocess.run([sys.executable, "-B", HERE / "edge_tool.py", "--nodes", nodes_path,
+                    "--edges", edges_path, "--quota", "1", "--target", "B", "--retention-only",
+                    "--out", work / "skip"], check=True)
+    fast = frame(work / "skip/deletions.csv")
+    assert len(fast) == 1 and fast.local_certified_retained.all() and fast.selected_after.all()
+    assert not fast.refit_performed.any() and not fast.certified_retained.any()
+    assert fast[["rank_after", "rank_loss", "score_after", "score_change", "received_after",
+                 "sent_after", "active_edges_after", "newly_active_edges", "total_score_residual"]].isna().all().all()
+    fast_info = json.loads((work / "skip/summary.json").read_text(encoding="utf-8"))
+    assert fast_info["skipped_refits"] == 1 and fast_info["deletion_solves"] == 0
+    forced = analyze(example / "nodes.csv", example / "edges.csv", 2, work / "forced",
+                     retention_only=True)
+    assert forced["deletion_solves"] == 2 and forced["skipped_refits"] == 0
+    forced_rows = frame(work / "forced/deletions.csv")
+    assert len(forced_rows) == 2 and forced_rows.refit_performed.all()
+    assert forced_rows.rank_after.eq(3).all() and forced_rows.lost_nomination.all()
     nodes_path.write_text("gene,p,eligible\nZ,1,1\nA,1,1\n", encoding="utf-8")
     edges_path.write_text("source,target\n", encoding="utf-8")
     tied = analyze(nodes_path, edges_path, 1, work / "ties")
@@ -98,6 +116,14 @@ def released(folder, work):
         single = cuts[cuts.scenario == "single_active"].set_index("source")
         assert len(single) == result.at[gene, "active_in"]
         assert all(single.loc[single.certified_retained.eq(True), "selected_after"])
+        quick = work / (gene + "-retention")
+        counts = analyze(nodefile, path / "S2_edges_human.csv", 93, quick, [gene], retention_only=True)
+        audit = frame(quick / "deletions.csv").set_index("source")
+        assert counts["deletion_solves"] + counts["skipped_refits"] == len(single)
+        assert audit.selected_after.equals(single.selected_after)
+        assert audit.rank_after.isna().equals(audit.local_certified_retained)
+        rerun = audit.refit_performed
+        np.testing.assert_array_equal(audit.loc[rerun, "rank_after"], single.loc[rerun, "rank_after"])
         if gene == "TSG101":
             observed = removals[(removals.gene == gene) & (removals.removed_count == 1)]
             assert set(observed.removed_sources) == {"ANXA5", "MAPK1"}
