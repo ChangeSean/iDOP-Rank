@@ -11,9 +11,9 @@ from scipy.linalg import solve
 from threadpoolctl import threadpool_limits
 
 MAIN=['iDOP-Rank','Input','PPR','RL']
-ALT=['nRL','NP','RWR','DADA-C']
+ALT=['nRL','NP','RWR','DADA']
 M=MAIN+ALT
-OVERLAP_ORDER=['iDOP-Rank','RL','Input','nRL','NP','RWR','PPR','DADA-C']
+OVERLAP_ORDER=['iDOP-Rank','RL','Input','nRL','NP','RWR','PPR','DADA']
 HASH=np.array([sha256(f'g{i:03d}'.encode()).hexdigest() for i in range(80)])
 
 def new_ranks(adj,p,pool,tiebreak):
@@ -53,11 +53,11 @@ def new_ranks(adj,p,pool,tiebreak):
         return np.argsort(pos)+1
     ranks={name:ordinal(score) for name,score in zip(ALT[:3],(nrl,np_score,walk))}
     high=d[pool]>d.mean()
-    # The centrality-adjusted order is an internal component of DADA-C.
+    # The centrality-adjusted order is an internal component of DADA.
     raw,adjrank=ranks['RWR'],ordinal(ec)
     first=np.where(high,raw,adjrank)
     other=np.where(high,adjrank,raw)
-    ranks['DADA-C']=np.argsort(np.lexsort((tiebreak[pool],other,first)))+1
+    ranks['DADA']=np.argsort(np.lexsort((tiebreak[pool],other,first)))+1
     return ranks,c.max()+1,len(k)
 
 

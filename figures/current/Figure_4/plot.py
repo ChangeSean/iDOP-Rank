@@ -50,11 +50,11 @@ def band(a,ticks):
 def ranks(i,x,gene):
     t=info.loc[gene]
     t=t.copy()
-    for k in ['nRL','DADA-C']:t[k]=read('comparison').set_index('gene').at[gene,k]
+    for k in ['nRL','DADA']:t[k]=read('comparison').set_index('gene').at[gene,k]
     label='Head and neck' if i==0 else t['context']
     panel('abc'[i],x,2.55,gene+'  ·  '+label)
-    key=['idop_rank_position','relative_input_rank','degree_best','pagerank_best','ppr_rank','symmetric_rank','nRL','DADA-C']
-    labels=['iDOP-Rank','Input alone','Degree','PageRank','PPR','RL','nRL','DADA-C']
+    key=['idop_rank_position','relative_input_rank','degree_best','pagerank_best','ppr_rank','symmetric_rank','nRL','DADA']
+    labels=['iDOP-Rank','Input alone','Degree','PageRank','PPR','RL','nRL','DADA']
     rows=len(labels)
     assert rows==len(key)==8
     top,h=5.8,26.5

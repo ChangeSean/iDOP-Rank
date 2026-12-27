@@ -30,7 +30,7 @@ def locate_tables(parent):
 
 HERE = Path(__file__).resolve().parent
 TABLES = locate_tables(HERE.parent)
-METHODS = ["iDOP-Rank", "Input", "PPR", "RL", "nRL", "NP", "RWR", "DADA-C"]
+METHODS = ["iDOP-Rank", "Input", "PPR", "RL", "nRL", "NP", "RWR", "DADA"]
 BASE = ["idop_rank", "input", "ppr", "symmetric"]
 HASH = np.array([sha256(f"g{i:03d}".encode()).hexdigest() for i in range(80)])
 eq = np.testing.assert_array_equal

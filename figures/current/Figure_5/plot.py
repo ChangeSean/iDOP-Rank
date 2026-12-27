@@ -22,7 +22,7 @@ p=s[s.panel.eq('Modular_inferred')]
 t=p[p.endpoint.eq('all')].set_index('method')
 u=p[p.endpoint.eq('complementary')].set_index('method')
 base='iDOP-Rank'
-ms=['Input','PPR','RL','nRL','NP','RWR','DADA-C',base]
+ms=['Input','PPR','RL','nRL','NP','RWR','DADA',base]
 top=['Two more hubs','Degree in pool','PageRank']
 allm=top+ms
 old=pd.read_csv(P/'S1_blocks.csv')
@@ -168,7 +168,7 @@ def scatter(xx,yy,w,hh):
     a.set_xticks([3900,3920,3940,3960]);a.set_yticks([3600,3650,3700,3750,3800])
     a.grid(c=light,lw=.42);a.set_axisbelow(True)
     a.set_xlabel('True low-degree hits');a.set_ylabel('Complementary hits')
-    coords={'PPR':(9,6),'DADA-C':(0,10),'RL':(-1,-10),'nRL':(12,-5),
+    coords={'PPR':(9,6),'DADA':(0,10),'RL':(-1,-10),'nRL':(12,-5),
             'Input':(-11,7),'RWR':(3,-10),'NP':(-10,4),base:(0,0)}
     for m in ms:
         x0=t.at[m,'hits'];y0=u.at[m,'hits']
@@ -185,7 +185,7 @@ def scatter(xx,yy,w,hh):
               color=purple if m.startswith('DADA') else ink,arrowprops={'arrowstyle':'-','lw':.48,'color':c,'shrinkB':2.35,'shrinkA':.6})
 def overlaps():
     tag(58.6,51,'e');title(86.7,51,'Overlap of true hits')
-    names=[base,'RL','Input','nRL','NP','RWR','PPR','DADA-C']
+    names=[base,'RL','Input','nRL','NP','RWR','PPR','DADA']
     m=np.stack([h[k].ravel() for k in names]).astype(int)
     shared=m@m.T;un=shared.diagonal()[:,None]+shared.diagonal()[None,:]-shared
     J=shared/un

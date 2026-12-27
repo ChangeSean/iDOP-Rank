@@ -6,6 +6,8 @@ Two descriptive measures summarize the same two supplementary nominations.
 PageRank. The empirical tables report both counts and the corresponding
 screen-hit identities separately for yeast and ProCan.
 
+Use the scripts with the data archive supplied with the same manuscript. For tables downloaded with the earlier labels, [the previous checkout](https://github.com/ChangeSean/iDOP-Rank/tree/56d56eeef6ea3b26c01db7ec6c8bf4da138ebc7b) retains the matching column names. The scores and ranks agree across the two archives.
+
 ## Pairwise hit overlap
 
 `Hit_overlap.csv` gives the symmetric 8 × 8 matrix of Jaccard coefficients
@@ -109,19 +111,19 @@ Reciprocal arrows yield one edge. Let `d` be its degree vector. Add a
 unit self-transition only at isolated nodes to obtain `W`. Define
 `D = diag(max(d, 1))`, `S = D^(-1/2) W D^(-1/2)` and `K = W D^(-1)`.
 The self-transition preserves the input at each isolate for nRL, NP and
-RWR. The original degree there remains zero for eligibility and DADA-C.
+RWR. The original degree there remains zero for eligibility and DADA.
 
 | Column | Score or ranking rule |
 |---|---|
 | nRL | Normalized RL solves `[I + 0.1(I − S)] x = q`. |
 | NP | Network propagation solves `x = 0.7 S x + 0.3 q`. |
 | RWR | Random walk with restart solves `x = 0.7 K x + 0.3 q`. |
-| DADA-C | Combine the RWR rank with the internal centrality-adjusted rank obtained by sorting `log(x_i / π_i)` in descending order. Above the full-graph mean of `d`, use the RWR rank first. Otherwise use the adjusted rank first. Break ties with the unused rank, then the node identifier rule. |
+| DADA | Combine the RWR rank with the internal centrality-adjusted rank obtained by sorting `log(x_i / π_i)` in descending order. Above the full-graph mean of `d`, use the RWR rank first. Otherwise use the adjusted rank first. Break ties with the unused rank, then the node identifier rule. |
 
 For a node in component C of a graph with n nodes, the zero-restart
 reference mass is `π_i = (size(C)/n) D_ii / sum_{j in C} D_jj`.
 This allocates the initial uniform mass of each component in proportion
-to degree. Each isolate retains mass `1/n`. DADA-C combines one-based
+to degree. Each isolate retains mass `1/n`. DADA uses the candidate-degree rule with the continuous prior `q` and combines one-based
 ranks within the eligible pool. The continuous input replaces disease
 priors in the propagation and degree-adjustment comparisons. The rules
 follow [Vanunu et al. (2010), Eqs. 1–2](https://doi.org/10.1371/journal.pcbi.1000641)
