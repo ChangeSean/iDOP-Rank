@@ -1,8 +1,30 @@
 # iDOP-Rank
 
-**Which low-degree nodes should join a fixed set of hubs in a perturbation screen?** iDOP-Rank allocates the two groups separate places and reports the score transferred on each directed edge.
+**Which edges contribute to a candidate’s score, and which affect its selection?** iDOP-Rank traces directed score transfers and tests how removing an edge changes the recipient’s score and rank.
 
-This repository accompanies *iDOP-Rank: prioritizing low-degree nodes through directed score transfer in biological networks* by Zishan Qian and Rongling Wu.
+This repository accompanies *iDOP-Rank: tracing score changes to individual edges in directed biological networks* by Zishan Qian and Rongling Wu.
+
+## Trace a nomination
+
+[EdgeTool](EdgeTool/README.md) accepts a directed graph and initial scores. Run the synthetic example from the repository root with the project dependencies installed.
+
+~~~sh
+python -m pip install -r requirements.txt
+python -B EdgeTool/smoke_test.py
+python -B EdgeTool/edge_tool.py --nodes EdgeTool/example/nodes.csv --edges EdgeTool/example/edges.csv --quota 2 --out recomputed/edges
+~~~
+
+For each entrant, compare the original transfer with the recipient’s score loss after solving again. The two quantities differ because the remaining edges adjust. [The largest-transfer check](checks/S11/certify_top.py) tests a sufficient condition, bounds the drops and verifies an exact counterexample.
+
+## Rebuild the edge analysis
+
+Use the separate manuscript data ZIP. This command rebuilds all seven Table S11 files from the original graph and node records, without reading the archived S11 results.
+
+~~~sh
+python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
+~~~
+
+[Results to check](VALIDATION.md) include selection after deletion and the ordering of score losses. See [S11](checks/S11/README.md) for the fields and [S10](checks/S10/README.md) for the ranking comparisons. The [current plotting scripts](figures/current/) follow Figures 1–6 and S1.
 
 ## Run a small example
 
@@ -56,12 +78,7 @@ print(r, received, sent)
 
 The current analysis uses a relative difference in means on the linear abundance scale. The default is `abs(mean_focal - mean_reference) / mean_reference`. The reference mean must be positive. The function `initial_score.py` also offers absolute log contrasts and standardized effects. For yeast, the analysis combines stratum-specific means with the weights in the supplement. The `abundance` field in the command-line input holds a starting score that the user supplies.
 
-**Reproduce Figure 2 from the bundled simulations** with two low-degree nominations per network. These commands recompute the paired intervals, check the recorded counts and draw the figure without downloading a study dataset.
-
-~~~sh
-python -m pip install -r requirements-figures.txt
-python -B figures/Figure_2/replay.py
-~~~
+Use the [reproduction guide](REPRODUCIBILITY.md) to match the current figures to the numerical inputs. The standalone simulation under `figures/Figure_2/` reproduces the earlier v1.0.0 layout. The modular benchmark is Figure 5 in the current paper.
 
 **Verify Tables S1–S9** with the separate supplementary data archive supplied with the manuscript.
 

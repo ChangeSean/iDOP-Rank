@@ -1,6 +1,6 @@
 # Data sources and permissions
 
-This source distribution includes a synthetic demonstration and the simulated network data for Figure 2. The manuscript data package is separate. Access to study inputs and redistribution are governed by the terms of each original provider.
+This source distribution includes a synthetic demonstration and the simulated network data for the v1.0.0 Figure 2 benchmark. The manuscript data package is separate. Access to study inputs and redistribution are governed by the terms of each original provider.
 
 | Source | Role |
 | --- | --- |

@@ -9,7 +9,17 @@ python -B workflow.py demo --out recomputed/demo
 python -B figures/Figure_2/replay.py --out recomputed/figure2
 ~~~
 
-Choose a new output directory on each run. Verification checks the tracked code and input hashes and runs offline tests. The demo uses synthetic protein measurements and a synthetic prior. The figure replay uses the saved simulations for the article. It rebuilds generating degrees from the original seeds for the complementary endpoint, reads the simulated knockout identities and nomination lists, checks all three paired intervals, and produces Figure_2.pdf, Figure_2.png and preview.png. The example network and plotted matrices are synthetic. The [endpoint guide](figures/Figure_2/endpoint.md) describes the statistics. The individual check commands in that guide can also run in the replay output directory.
+Choose a new output directory on each run. Verification checks the tracked code and input hashes and runs offline tests. The demo uses synthetic protein measurements and a synthetic prior. This standalone figure replay uses the v1.0.0 layout of the modular simulations. Figure 2 of the current paper shows edge attribution. It rebuilds generating degrees from the original seeds for the complementary endpoint, reads the simulated knockout identities and nomination lists, checks all three paired intervals, and produces Figure_2.pdf, Figure_2.png and preview.png. The example network and plotted matrices are synthetic. The [endpoint guide](figures/Figure_2/endpoint.md) describes the statistics. The individual check commands in that guide can also run in the replay output directory.
+
+## Edge analysis and ranking comparisons
+
+~~~sh
+python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
+~~~
+
+The [S11 replay](checks/S11/README.md) stages verified data and repository code in a temporary folder. It writes seven tables, logs and a verification report in the chosen output folder. The synthetic [EdgeTool example](EdgeTool/README.md) also runs without manuscript data.
+
+For Table S10, extract the data archive and use the scripts in `checks/S10/` in the extracted `S10/` folder, alongside the numeric records. Follow the [Table S10 instructions](checks/S10/README.md). The original S1–S9 manifest and checks remain fixed.
 
 ## Table checks using the manuscript data
 
@@ -21,7 +31,7 @@ Use the supplied archive containing `Tables/SHA256SUMS.txt`. The program checks 
 
 | Table | What is checked |
 | --- | --- |
-| S1 | Knockout hits, overlaps, Table 1, turnover of nominations and the paired comparison in Figure 2e |
+| S1 | Knockout hits, overlaps, sensitivity to input, turnover and paired comparisons |
 | S2–S6 | Input scores, equilibrium transfers, low-degree lists, screen summaries, matched comparisons, examples and graph controls |
 | S7 | Sample size, density and noise across 27 conditions |
 | S8 | Selection among 30 inputs, observed counts and resampling |
@@ -33,4 +43,4 @@ The empirical checks start at the archived graphs and summary measurements. Pati
 
 The longer simulation runs are optional. For S8, use the commands in Tables/S8/S8_guide.md in a working copy of the extracted directory. For S9, a standalone replay uses the files in `checks/S9` copied to a fresh directory. Run `python -B structures.py`, then `python -B confirm.py` and `python -B check_S9.py` there. The original exploratory search considered 13 settings. The replay uses the four displayed settings and the two original repeat choices. The scripts preserve the seed identifiers.
 
-Plotting scripts for the main figures and Figure S1 are under `figures/`. For each panel set other than Figure 2, extract the corresponding inputs from iDOP-Rank_Figure_Source.zip and run `python -B plot.py` in the matching Plotting/Figure_* directory. The repository contains the same plotting code. The reference figures use Arial. The example graph in Figure 3b can also be rebuilt with `python -B rebuild_examples.py PATH_TO_S9` using the corresponding supplementary folder.
+The scripts under `figures/current/` follow the current manuscript. Extract `iDOP-Rank_Figure_Source.zip`, place the corresponding scripts in each `Plotting/Figure_*` directory beside its data and run `python -B plot.py` there. The reference figures use Arial. To rebuild the networks for Figure 6b, run `python -B rebuild_examples.py PATH_TO_S9` in the Figure 6 directory. The folders directly under `figures/Figure_*` retain the v1.0.0 layout.

@@ -7,11 +7,10 @@ authors:
     given-names: Zishan
   - family-names: Wu
     given-names: Rongling
-abstract: "Prioritize low-degree nodes alongside hubs and trace individual transfers on a directed biological network."
+abstract: "Trace directed score transfers, test how edge removal affects selection and nominate low-degree nodes alongside hubs."
 keywords:
   - biological networks
   - network analysis
   - proteomics
   - node ranking
-version: "1.0.0"
 repository-code: "https://github.com/ChangeSean/iDOP-Rank"
