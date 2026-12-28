@@ -20,6 +20,17 @@ Figure 2e instead counts all 1,167 individual deletions. Full refits give 994 re
 
 All 979 locally certified cases retained the recipient. Refitting the remaining 188 gave 15 retentions and all 173 exits. The optional [timing experiment](checks/S11/S11_timing.md) compares all 1,167 membership decisions between the two procedures. Wall time varies by machine.
 
+## One-way switches after a single deletion
+
+Of 1,167 refits, 464 changed the activity of at least one surviving one-way edge, with 16 cases in yeast and 448 in ProCan. The local bound certified retention in 338 of these 464 cases. The fixed-active-set update differed from the full refit on 30 recipient ranks and two membership decisions. In both cases the quota was 93, the local test left the decision open and a full refit retained the recipient.
+
+| Context | Removed edge | Original rank | Fixed-set rank | Refit rank | Newly active sources at the recipient |
+| --- | --- | ---: | ---: | ---: | --- |
+| Breast | GGCT → NAPG | 80 | 94 | 93 | NAPA |
+| CNS/Brain | VIM → SET | 75 | 94 | 93 | ATP6AP1, BPNT1 |
+
+See [the switch audit](checks/S11/check_switches.py) and filter `switch_audit.csv` on `exitmiss` for these two decisions.
+
 ## Matched simulation benchmark
 
 The independent test consists of 8,000 networks with two supplementary places each. iDOP-Rank selected 3,966 true low-degree knockout hits. Among them, 3,763 were outside both degree and ordinary PageRank lists, allowing favourable ties. Figure 5d shows both counts. Transfer retained 3,441 such hits, added 322 and displaced 271. The counts below use the same inferred pool and input per network.

@@ -20,13 +20,13 @@ If the only question is whether the recipient keeps its place, append `--retenti
 
 ## Rebuild the edge analysis
 
-Use the separate manuscript data ZIP. This command rebuilds all eight Table S11 files from the original graph and node records, without reading the archived S11 results.
+Use the separate manuscript data ZIP. This command rebuilds all nine Table S11 analysis tables from the original graph and node records, without reading the archived S11 results.
 
 ~~~sh
 python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
 ~~~
 
-[Results to check](VALIDATION.md) include selection after deletion and the ordering of score losses. See [S11](checks/S11/README.md) for the fields and [S10](checks/S10/README.md) for the ranking comparisons. The [current plotting scripts](figures/current/) follow Figures 1–6 and S1. [Figure 2](figures/current/Figure_2/plot.py) compares edge choices and shows how the retention bounds perform against full refits.
+The replay also writes `switch_audit.csv`. The [switch audit](checks/S11/check_switches.py) compares a fixed-active-set Sherman–Morrison update with a full nonlinear refit for each deletion. [Results to check](VALIDATION.md) include agreement on shortlist membership, the ordering of score losses and the two cutoff cases. See [S11](checks/S11/README.md) for the fields and [S10](checks/S10/README.md) for the ranking comparisons. The [current plotting scripts](figures/current/) follow Figures 1–6 and S1. [Figure 2](figures/current/Figure_2/plot.py) compares edge choices and shows how the retention bounds perform against full refits.
 
 ## Run a small example
 

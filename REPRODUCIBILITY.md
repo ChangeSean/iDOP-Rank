@@ -17,7 +17,13 @@ Choose a new output directory on each run. Verification checks the tracked code 
 python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
 ~~~
 
-The [S11 replay](checks/S11/README.md) stages verified data and repository code in a temporary folder. It writes eight tables, logs and a verification report in the chosen output folder. The full replay recomputes all deletions to validate the certificates. The optional smoke test checks EdgeTool’s `--retention-only` mode against exhaustive refits. The synthetic [EdgeTool example](EdgeTool/README.md) also runs without manuscript data.
+The [S11 replay](checks/S11/README.md) stages verified data and repository code in a temporary folder. It writes nine tables, logs and a verification report in the chosen output folder. The full replay recomputes all deletions to validate the certificates. The optional smoke test checks EdgeTool’s `--retention-only` mode against exhaustive refits. The synthetic [EdgeTool example](EdgeTool/README.md) also runs without manuscript data.
+
+### One-way switches
+
+The same replay runs [check_switches.py](checks/S11/check_switches.py) by default. It reads the newly rebuilt `S11_edges.csv` and `S11_local.csv` and the original S2 inputs. For each single-edge deletion it solves the one-sided model again and compares the recipient's rank and selection with a Sherman–Morrison update that holds the original active set fixed. This extra verification pass is outside the membership timing experiment.
+
+Inspect `switch_audit.csv` for all queries. The `counts` and `membership_differences` entries in `verification.json` report the totals and the two cases at rank 93. The [field guide](checks/S11/README.md#one-way-edge-switches-and-the-shortlist-cutoff) explains the gap tolerance and how to rerun this check alone from an extracted supplement.
 
 ### Current Figure 2 and membership checks
 

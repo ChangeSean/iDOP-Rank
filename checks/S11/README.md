@@ -8,16 +8,16 @@ Use the [repository replay](../../replay_attribution.py) from the project root. 
 python -B replay_attribution.py --supplement ../iDOP-Rank_Supplementary_Data.zip --out recomputed/attribution --smoke-test
 ~~~
 
-The replay creates eight data tables, logs and `verification.json`. It uses the original S2 inputs and repository scripts. The optional smoke test compares [EdgeTool](../../EdgeTool/README.md) in full and `--retention-only` modes. The timing experiment runs separately. Its recorded measurements are in the supplementary archive.
+The replay creates nine data tables, logs and `verification.json`. It uses the original S2 inputs and repository scripts. The optional smoke test compares [EdgeTool](../../EdgeTool/README.md) in full and `--retention-only` modes. The timing experiment runs separately. Its recorded measurements are in the supplementary archive.
 
 ## From the extracted supplementary archive
 
 Run these commands from the directory containing S11. The script detects
 either `S2-S6/` or `Tables/S2-S6/` alongside `S11/`. It uses Python,
-NumPy, pandas and SciPy with the original `ranking.py` from S2-S6.
+NumPy, pandas, SciPy and threadpoolctl with the original `ranking.py` from S2-S6.
 The first command checks the published tables without writing files.
 The second regenerates the four full-refit tables and verifies them.
-The remaining commands verify the four derived tables. Add `--write`
+The remaining commands verify the five derived tables. Add `--write`
 to each of these commands to regenerate the corresponding tables.
 
 ~~~sh
@@ -26,10 +26,12 @@ python -B S11/check_S11.py --write
 python -B S11/margins.py
 python -B S11/certify_top.py
 python -B S11/check_attribution.py
+python -B S11/check_switches.py
 ~~~
 
-Use `--source path/to/S2-S6` for another location or `--workers 1` for
-serial execution. The default uses four workers. The program runs offline.
+For `check_S11.py`, use `--source path/to/S2-S6` for another location or
+`--workers 1` for serial execution. This step defaults to four workers.
+The program runs offline.
 It reads S2_nodes, S2_edges_yeast, S2_edges_human, S5_fixed_input,
 S5_transfers, S5_edge_removal and S6_rewires from the same source folder.
 
@@ -182,3 +184,26 @@ The same script verifies the expected number of exits when one positive incoming
 | `drop_bound`, `local_limit` | Upper bound on the recipient's score loss and the combined allowance for that loss and competitor gain. |
 
 [Figure 2](../../figures/current/Figure_2/plot.py) shows rank gains and score changes (a), original transfers and actual score drops (b), cumulative checks on the leading transfer (c), source choice by initial score or transfer (d), individual retention certificates (e) and single or joint deletion outcomes by entrant (f). The local test certifies 979 of 994 retentions. EdgeTool refits the remaining 188 cases in membership-only mode. See the [reproduction guide](../../REPRODUCIBILITY.md) for the plot command and [timing protocol](S11_timing.md) for the four paired runs.
+
+## One-way edge switches and the shortlist cutoff
+
+From the extraction root, run `python -B S11/check_switches.py`. The command reads the S2 graph, input scores and original solver, repeats all 1,167 single-edge deletions in S11_edges.csv and checks every row of switch_audit.csv. The script finds S2-S6 in either archive layout. Use `--source PATH_TO_S2-S6` to point to another copy that includes ranking.py. Add `--write` to rebuild switch_audit.csv. The script uses NumPy, pandas, SciPy and threadpoolctl.
+
+For each deletion we compared a Sherman–Morrison update with the original active set held fixed against a full refit of the one-sided objective. Both use the original pool, quota and tie rule. A switch counts when a surviving one-way edge changes activity and the absolute source–target score gap exceeds 1e-9 at both equilibria. This definition excludes the removed edge and arrows with a reciprocal partner. The 464 deletions with a switch include 16 in yeast and 448 in ProCan. The local test certified retention directly in 338 of these cases.
+
+The fixed-set update and the full refit gave different recipient ranks in 30 cases. Two differences affected selection at the cutoff of 93. After removing GGCT → NAPG in breast models or VIM → SET in CNS/brain models, the update placed the recipient 94th and the full refit placed it 93rd. Both went to refitting under the local rule. Newly active inputs were NAPA → NAPG and ATP6AP1 → SET plus BPNT1 → SET, respectively.
+
+| Fields in switch_audit.csv | Meaning |
+| --- | --- |
+| `study`, `ctx`, `gene_id`, `source_id` | The deletion key, matching study, context, gene and source in S11_edges.csv. |
+| `gene`, `j`, `quota`, `original_rank` | Recipient and source symbols, fixed quota and recipient rank before deletion. |
+| `n`, `paired`, `f` | Number of active inputs at the recipient, reciprocal partner of the removed arrow (yes/no) and its original transfer. |
+| `change`, `unidir`, `clear` | Any activity change among surviving arrows, any change on a surviving one-way arrow, and a one-way change meeting the gap tolerance. The article counts rows where clear is true. |
+| `nclear`, `on`, `off` | Numbers of qualifying switches, activations and deactivations across the graph. |
+| `activated_inputs` | IDs of newly active one-way sources at the recipient meeting the same gap tolerance, separated by a vertical bar. Blank means none. |
+| `sm`, `rank`, `exit` | Recipient rank under the fixed-set update, rank under the full refit and exit under the full refit. |
+| `rankmiss`, `exitmiss` | Disagreement between those two ranks and disagreement on membership, respectively. |
+| `targeterr`, `maxerr` | Absolute score error of the update at the recipient and maximum absolute score error over all nodes. |
+| `local` | Retention certified from the original fit, taken from S11_local.csv. False calls for a refit. |
+| `rl`, `rld` | Pre-deletion recipient rank and 0.1 times the source minus recipient score gap on the undirected union (RL). |
+| `rlrev`, `rlsingle` | One-way arrows with RL score gap below −1e-9 and total one-way arrows, repeated for each query in the context. |
