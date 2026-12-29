@@ -21,3 +21,4 @@ Thumbs.db
 /robustness/*.png
 !/figures/Figure_2/simulation/*.npz
 !/figures/Figure_2/simulation/*.csv.gz
+!/architecture/S9_full_screen_trials.csv.gz

@@ -65,3 +65,21 @@ The empirical checks start at the archived graphs and summary measurements. Pati
 The longer simulation runs are optional. For S8, use the commands in Tables/S8/S8_guide.md in a working copy of the extracted directory. For S9, a standalone replay uses the files in `checks/S9` copied to a fresh directory. Run `python -B structures.py`, then `python -B confirm.py` and `python -B check_S9.py` there. The original exploratory search considered 13 settings. The replay uses the four displayed settings and the two original repeat choices. The scripts preserve the seed identifiers.
 
 The scripts under `figures/current/` follow the current manuscript. Extract `iDOP-Rank_Figure_Source.zip`, place the corresponding scripts in each `Plotting/Figure_*` directory beside its data and run `python -B plot.py` there. The reference figures use Arial. To rebuild the networks for Figure 6b, run `python -B rebuild_examples.py PATH_TO_S9` in the Figure 6 directory. The folders directly under `figures/Figure_*` retain the v1.0.0 layout.
+
+## Full Figure 6 screen and empirical sources
+
+Run the first command in this repository. The second recreates 6,240 screening records from seeds using the original S9 generator. Four settings are shown in Figure 6a. The archive contains the entire selection among 13 combinations of network structure and reporter placement.
+
+~~~sh
+python -B architecture/check_screen.py
+python -B architecture/replay_screen.py --s9 checks/S9 --workers 4
+~~~
+
+After extracting the supplementary data ZIP, run the following from the extraction root. The first command also checks the displayed rows and the settings chosen for the independent repeat. The second checks all 32,022 CRISPR tests against the S2 labels, with a separate Benjamini–Hochberg adjustment for each lineage.
+
+~~~sh
+python -B architecture/check_screen.py --s9 Tables/S9
+python -B inputs/check_inputs.py --s2 Tables/S2-S6
+~~~
+
+The empirical analyses use ten percent of the eligible pool, rounded up. The simulation selection reserves two places alongside six hubs. EdgeTool uses the gradient tolerance in the article. The S8 batch solver scales each input vector to sum to one and uses a tolerance of 2e-13.

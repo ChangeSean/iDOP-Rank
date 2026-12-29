@@ -4,6 +4,16 @@
 
 This repository accompanies *iDOP-Rank: tracing score changes to individual edges in directed biological networks* by Zishan Qian and Rongling Wu.
 
+## Software and tests for version 1.1.0
+
+The [MIT licence](LICENSE) covers the original implementation. [Data sources and terms](THIRD_PARTY_NOTICES.md) describe the study inputs. The synthetic examples and the [complete simulation screen](architecture/README.md) run without access to the empirical proteomes.
+
+~~~sh
+python -B architecture/check_screen.py
+~~~
+
+This check reconstructs the two settings chosen from 13 tested combinations in Figure 6. For the empirical analyses, see the [source manifest](sources/Source_manifest.csv) and the [reproduction guide](REPRODUCIBILITY.md). Figure 4 shows TSG101, CRKL and CAD from left to right. Panels d–f use adjusted P values.
+
 ## Trace a nomination
 
 [EdgeTool](EdgeTool/README.md) accepts a directed graph and initial scores. Run the synthetic example from the repository root with the project dependencies installed.

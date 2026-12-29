@@ -1,4 +1,4 @@
-"""Restore Figure 3d Tree confirmation data with the supplied S9 code.
+"""Restore Figure 6d Tree confirmation data with the supplied S9 code.
 
 Run python -B tree_cache.py --tables path/to/Tables --output tree_cache.npz
 with the package versions specified in Tables/S9/requirements.txt.
@@ -38,7 +38,7 @@ def restore(seed):
     picks = {}
     connectivity = []
     for key, graph in (("sup_sup", G), ("inf_inf", A)):
-        # In Figure 3d each graph defines its own pool and ranking.
+        # In Figure 6d each graph defines its own pool and ranking.
         pool = sim.eligible_pool(graph, can)
         sparse = sim.csr_matrix(graph.astype(float))
         scores = sim.scores(sparse, p)[0]
@@ -84,7 +84,7 @@ def main(args):
             hits = int(trials[r.method].sum())
             assert hits == r.hits and hits / 80 == r.per_200
             print(r.method, hits)
-    print("All S9 target sets, ordered pairs and hit counts matched across both Figure 3d regimes.")
+    print("All S9 target sets, ordered pairs and hit counts matched across both Figure 6d regimes.")
     for j, name in enumerate(("G supplied", "A inferred")):
         weak, strong, isolates = counts[:, j].T
         print(f"{name}: {len(seed)} graphs. Multiple weak components: {(weak > 1).sum()}. "
