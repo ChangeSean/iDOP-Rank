@@ -27,6 +27,8 @@ Inspect `switch_audit.csv` for all queries. The `counts` and `membership_differe
 
 ### Current Figure 2 and membership checks
 
+See the [panel guide](figures/current/Figure_2/README.md) for the formulas, the input columns and the distinction between unresolved and excluded cases. The [caption](figures/current/Figure_2/caption.txt) accompanies the 178 × 90 mm figure. The six panels use the S11 results from the preceding command.
+
 To draw the six attribution panels from the new results, copy the current plotting script into the replay output. It reads `S11_entrants.csv`, `S11_edges.csv`, `S11_margins.csv`, `S11_local.csv` and `S11_top_candidates.csv` there.
 
 ~~~sh

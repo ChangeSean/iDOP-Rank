@@ -49,10 +49,19 @@ assert resolved.tolist() == [182, 205, 213]
 assert largest.tolist() == [160, 213] and exits.tolist() == [62, 68]
 assert kept.tolist() == [629, 880, 979, 994]
 assert np.isclose(random_exits, 32.15396825396825)
+# Basic, input-count and local tests, using the unrounded S11 equilibrium.
+# S11 retains the numerical safeguards used by the solver.
+nu = .1 / 1.1
+a_count = 1 + (z.active - 1) * nu
+for limit, flag in [(2*z.flow, z.original), (z.flow/a_count + nu*z.flow, z.count_only),
+                    (z.local_limit, z.local)]:
+    assert ((z.gap > limit) == flag).all()
+assert ((top.ratio > top.threshold) == top.flow_only).all()
+assert ((top.interval_gap > 0) == top.residual_bound).all()
 loss = int((n.net < 0).sum())
 gain = int((n.net > 0).sum())
 assert loss + gain == len(n)
-W, H = 178, 98
+W, H = 178, 90
 dark = '#142338'
 blue = '#155B9E'
 pale = '#DFECFA'
@@ -80,14 +89,14 @@ def header(col,y,k,t):
     tx(W*(col+.5)/3+1,y,t,7.1,True)
 def key(x,y,c,t,shape='o'):
     fig.add_artist(Line2D([x/W],[1-y/H],transform=fig.transFigure,marker=shape,ms=3.65,c=c,ls=''))
-    tx(x+1.65,y,t,6.22,False,c,'left')
+    tx(x+1.65,y,t,6.22,False,dark,'left')
 def ticks(a):
     a.grid(axis='y',lw=.44,color=lc,zorder=-1)
     a.set_axisbelow(True)
 
 # a. One point per entrant.
 header(0,2.65,'a','Score and rank')
-a = ax(10.4,10.1,45.6,29.9)
+a = ax(10.4,6.9,45.6,29.2)
 a.set_yscale('log')
 a.set_ylim(1.48,526)
 a.set_yticks([2,10,50,200,400],['2','10','50','200','400'])
@@ -101,12 +110,10 @@ for negative,c in [(True,blue),(False,gold)]:
     a.scatter(q.net,q.gain,fc=c,ec='white',lw=.19,s=9.1,alpha=.78)
 a.set_ylabel('Places gained')
 a.set_xlabel('Net score change')
-key(14.2,7.05,blue,f'Loss  {loss}')
-key(35.8,7.05,gold,f'Gain  {gain}')
 
 # b. Original edge transfer versus the score drop after the full graph is refitted.
-header(1,2.65,'b','Single-edge removal')
-a = ax(70.0,10.1,45.4,29.9)
+header(1,2.65,'b','Transfer and score loss')
+a = ax(70.0,6.9,45.4,29.2)
 a.set_xlim(-7,-.05)
 a.set_ylim(-7.3,.0)
 ticks(a)
@@ -116,33 +123,27 @@ a.set_yticks([-7,-5,-3,-1])
 a.set_xticks([-7,-5,-3,-1])
 a.set_ylabel('log₁₀ score drop',family='DejaVu Sans',fontsize=6.3)
 a.set_xlabel('log₁₀ transfer',family='DejaVu Sans',fontsize=6.3)
-a.text(-3.48,-2.48,'1:1',ha='center',va='center',c=grey,fontsize=6.45,rotation=32)
-tx(90.1,7.05,f'{len(z):,} incoming edges',6.25,c=grey)
 
 # c. One dot per multi-source entrant, grouped by the first successful test.
-header(2,2.65,'c','Identifying the largest drop')
-tx(149.45,7.05,f'{len(top)} entrants with multiple inputs',6.25,c=grey)
-a = ax(126.3,9.9,46.4,27.1)
+header(2,2.65,'c','Largest score drop')
+a = ax(125.7,6.75,47.5,26.7)
 a.set(xlim=(-.5,17.5),ylim=(11.5,-.5))
 a.axis('off')
 for start,stop,col in zip([0,*resolved[:-1]],resolved,[blue,purple,gold]):
     i = np.arange(start,stop)
     a.scatter(i%18,i//18,color=col,s=19.3,ec='none')
-for i,(cap,col) in enumerate(zip(['Ratio','Residual','Refit'],[blue,purple,gold])):
-    x = 130.25 + i*19.15
-    tx(x,40.2,cap,6.4,True,col)
-    label = str(resolved[i]) if not i else f'{resolved[i]} (+{resolved[i]-resolved[i-1]})'
-    tx(x,44.4,label,6.7,True)
-    if i < 2:
-        tx(x+9.4,40.0,'→',7.5,False,grey)
+for i,(cap,col) in enumerate(zip(['Flow ratio','Residual','Full refit'],[blue,purple,gold])):
+    x = 130.5 + i*18.95
+    tx(x,36.2,cap,6.4,True,col)
+    label = str(resolved[i]) if not i else f'+{resolved[i]-resolved[i-1]}'
+    tx(x,40.55,label,6.85,True,col)
 
 # d. One edge selected by each of two rules, within the same 213 entrants.
-header(0,51.8,'d','Selecting one incoming edge')
-tx(30.65,56.15,f'One edge per entrant  (n = {len(top)})',6.25,c=grey)
-a = ax(10.4,59.3,45.6,31.2)
+header(0,47.3,'d','Edge selection')
+a = ax(10.4,51.9,45.6,31.0)
 a.set(xlim=(-.31,1.31),ylim=(0,232))
 a.set_yticks([0,50,100,150,200])
-a.set_xticks([0,1],['Source input','Transfer'])
+a.set_xticks([0,1],['Source score','Transfer'])
 a.set_ylabel('Entrants')
 ticks(a)
 for vals,col,tag in [(largest,blue,'Largest drop'),(exits,gold,'Exit')]:
@@ -153,30 +154,30 @@ for vals,col,tag in [(largest,blue,'Largest drop'),(exits,gold,'Exit')]:
     a.text(.5,vals.mean()+26,tag,ha='center',va='center',fontsize=6.4,color=col,fontweight='bold',
            bbox=dict(fc='white',ec='none',pad=.38))
 a.axhline(random_exits,ls=(0,(2,2)),color=grey,lw=.65)
-a.text(.5,random_exits-15.5,f'Random exits  {random_exits:.2f}',color=grey,fontsize=6.1,ha='center',va='center')
 
 # e. The final row reports observed retention from all single-edge refits.
-header(1,51.8,'e','Shortlist retention')
-key(64.3,56.15,blue,'Retained','s')
-key(83.25,56.15,'#65788F','Unresolved','s')
-key(106.8,56.15,gold,'Exit','s')
-a = ax(75.45,59.0,40.4,30.0)
-a.set(xlim=(0,len(z)),ylim=(3.54,-.54))
+header(1,47.3,'e','Shortlist retention')
+key(64.6,51.9,blue,'Retained','s')
+key(83.25,51.9,'#CDD9E8','Unresolved','s')
+key(106.8,51.9,gold,'Exit','s')
+a = ax(76.8,54.25,39.05,27.2)
+a.set(xlim=(0,len(z)),ylim=(3.63,-.50))
 a.set_xticks([0,400,800,len(z)],['0','400','800',f'{len(z):,}'])
-a.set_yticks(range(4),['2 × flow','Count','Local','Refit'],fontsize=6.4)
+a.set_yticks([0,1,2,3.20],['Basic','Input count','Local','Full refit'],fontsize=6.4)
 a.tick_params(axis='y',length=0,pad=2.8)
 a.spines['left'].set_visible(False)
 a.set_xlabel('Single-edge deletions')
 for i,num in enumerate(kept):
-    a.barh(i,num,height=.66,color=blue)
-    a.barh(i,len(z)-num,left=num,height=.66,color=gold if i==3 else '#DFE6F0')
-    a.text(num-35,i,str(num),ha='right',va='center',fontsize=6.4,color='white',fontweight='bold')
-    a.text((num+len(z))/2,i,str(len(z)-num),ha='center',va='center',fontsize=6.05,
-           color='white' if i==3 else grey,fontweight='bold' if i==3 else 'normal')
+    y = 3.20 if i == 3 else i
+    a.barh(y,num,height=.66,color=blue)
+    a.barh(y,len(z)-num,left=num,height=.66,color=gold if i==3 else '#CDD9E8')
+    a.text(num-30,y,str(num),ha='right',va='center',fontsize=6.4,color='white',fontweight='bold')
+    a.text((num+len(z))/2,y,str(len(z)-num),ha='center',va='center',fontsize=6.05,
+           color='white' if i==3 else dark,fontweight='bold' if i==3 else 'normal')
 
 # f. Widths encode entrant counts. Keep the same colours for score change as in a.
-header(2,51.8,'f','Shortlist dependence')
-a = ax(119.5,55.0,58.1,41.2)
+header(2,47.3,'f','Deletion sensitivity')
+a = ax(119.5,51.9,58.1,36.4)
 a.set_xlim(0,1)
 a.set_ylim(1,0)
 a.axis('off')
@@ -188,13 +189,13 @@ def txt(x,y,t,ha='center',b=False,c=dark,s=6.2):
 q = np.array([[((n.net<0)==neg)[test].sum() for test in
                [~n.all_out,n.all_out&~n.top_out,n.top_out]] for neg in [True,False]])
 assert q.tolist()==[[99,50,41],[1,28,29]]
-sc=.80/len(n)
-left,right=.25,.684
-starts=[.115,.115+sc*loss+.05]
-ends=.09+sc*np.r_[0,np.cumsum(q.sum(0))[:-1]]+.056*np.arange(3)
+sc=.87/len(n)
+left,right=.276,.692
+starts=[.040,.04+sc*loss+.05]
+ends=.014+sc*np.r_[0,np.cumsum(q.sum(0))[:-1]]+.051*np.arange(3)
 for j,(y0,c) in enumerate(zip(starts,[blue,gold])):
     v=q[j].sum()
-    txt(left-.04,y0+sc*v/2,('Loss' if j==0 else 'Gain')+'\n'+str(v),'right',True,c,6.4)
+    txt(left-.038,y0+sc*v/2,('Net loss' if j==0 else 'Net gain')+'\n'+str(v),'right',True,c,6.4)
     a.add_patch(Rectangle((left-.018,y0),.018,sc*v,fc=c))
     for k in range(3):
         dy=sc*q[j,k]
@@ -204,8 +205,6 @@ for j,(y,c,t) in enumerate(zip(ends,[blue,purple,plum],['Retained','Joint only',
     v=q[:,j].sum()
     a.add_patch(Rectangle((right,y),.018,sc*v,fc=c))
     txt(right+.038,y+sc*v/2,t+'\n'+str(v),'left',True,c,6.32)
-txt(.159,.027,'Net score',s=6.25)
-txt(.806,.027,'Edge removal',s=6.25)
 fig.savefig(P/'Figure_2.pdf',metadata={'Title':'Edge attribution and shortlist retention'})
 fig.savefig(P/'Figure_2.png',dpi=600)
 fig.savefig(P/'preview.png',dpi=210)

@@ -180,10 +180,10 @@ The same script verifies the expected number of exits when one positive incoming
 | Fields | Meaning |
 | --- | --- |
 | `active`, `source_input`, `flow0`, `gap` | Number of active inputs at the recipient, initial score of the source, original transfer and margin over the first excluded candidate. |
-| `original`, `count_only`, `local` | Retention under the twice-flow, active input count and local flow tests. Each flag means that the corresponding bound certifies retention. |
+| `original`, `count_only`, `local` | Retention under the Basic, Input count and Local tests of [Figure 2e](../../figures/current/Figure_2/README.md). Each flag means that the corresponding bound certifies retention. |
 | `drop_bound`, `local_limit` | Upper bound on the recipient's score loss and the combined allowance for that loss and competitor gain. |
 
-[Figure 2](../../figures/current/Figure_2/plot.py) shows rank gains and score changes (a), original transfers and actual score drops (b), cumulative checks on the leading transfer (c), source choice by initial score or transfer (d), individual retention certificates (e) and single or joint deletion outcomes by entrant (f). The local test certifies 979 of 994 retentions. EdgeTool refits the remaining 188 cases in membership-only mode. See the [reproduction guide](../../REPRODUCIBILITY.md) for the plot command and [timing protocol](S11_timing.md) for the four paired runs.
+[Figure 2](../../figures/current/Figure_2/plot.py) shows rank gains and score changes (a), original transfers and actual score drops (b), the first successful check for each entrant (c), source choice by initial score or transfer (d), three retention tests and full refits (e) and single or joint deletion outcomes by entrant (f). The local test certifies 979 of 994 retentions. EdgeTool refits the remaining 188 cases in membership-only mode. See the [reproduction guide](../../REPRODUCIBILITY.md) for the plot command and [timing protocol](S11_timing.md) for the four paired runs.
 
 ## One-way edge switches and the shortlist cutoff
 

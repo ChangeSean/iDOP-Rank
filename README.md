@@ -4,7 +4,11 @@
 
 This repository accompanies *iDOP-Rank: tracing score changes to individual edges in directed biological networks* by Zishan Qian and Rongling Wu.
 
-## Software and tests for version 1.1.0
+## Software and tests for version 1.1.1
+
+This release updates [Figure 2](figures/current/Figure_2/README.md) and its [caption](figures/current/Figure_2/caption.txt). Panel c shows how many additional cases each step resolves. Panel e separates the three tests for shortlist retention from the outcomes observed after full refitting. The solver, study inputs and numerical results are unchanged.
+
+[GitHub release v1.1.1](https://github.com/ChangeSean/iDOP-Rank/releases/tag/v1.1.1) · [Zenodo version history](https://doi.org/10.5281/zenodo.25759955)
 
 The [MIT licence](LICENSE) covers the original implementation. [Data sources and terms](THIRD_PARTY_NOTICES.md) describe the study inputs. The synthetic examples and the [complete simulation screen](architecture/README.md) run without access to the empirical proteomes.
 
