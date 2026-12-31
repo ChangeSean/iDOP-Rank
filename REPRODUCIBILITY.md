@@ -68,6 +68,13 @@ The longer simulation runs are optional. For S8, use the commands in Tables/S8/S
 
 The scripts under `figures/current/` follow the current manuscript. Extract `iDOP-Rank_Figure_Source.zip`, place the corresponding scripts in each `Plotting/Figure_*` directory beside its data and run `python -B plot.py` there. The reference figures use Arial. To rebuild the networks for Figure 6b, run `python -B rebuild_examples.py PATH_TO_S9` in the Figure 6 directory. The folders directly under `figures/Figure_*` retain the v1.0.0 layout.
 
+### Figures 1 and 4
+
+Extract the accompanying `iDOP-Rank_Figure_Source.zip`. In each folder below, use the included script or copy the matching `plot.py` from this release. Run `python -B plot.py` in that folder. Each script reads the CSV files next to it and writes a vector PDF, a 600 dpi PNG and a preview. The empirical input files are distributed with the article.
+
+- [Figure 1](figures/current/Figure_1/caption.txt) uses `S0_abundance.csv`, `S0_edges.csv`, `S0_nodes.csv` and `S0_totals.csv` in `Plotting/Figure_1`. Panels a and b share protein names. Panel b shows 100 × (adjusted aneuploid mean / adjusted euploid mean − 1). Divide the absolute percentage change by 100 for the input. Panel d shows transfers within the displayed set. Panel e ranks the seven proteins using scores computed on the full network.
+- [Figure 4](figures/current/Figure_4/caption.txt) uses `comparison.csv`, `crkl_transfers.csv`, `effects.csv`, `examples.csv`, `removed.csv` and `resampling.csv` in `Plotting/Figure_4`. Panels a–c share the eight method labels at left. In d–f the open circles and thick bars show the medians and interquartile ranges. In i each dot stands for a paired bootstrap sample. The relative input selected CAD in 451 + 46 = 497 samples and the log₂ input in 46 + 0 = 46.
+
 ## Full Figure 6 screen and empirical sources
 
 Run the first command in this repository. The second recreates 6,240 screening records from seeds using the original S9 generator. Four settings are shown in Figure 6a. The archive contains the entire selection among 13 combinations of network structure and reporter placement.

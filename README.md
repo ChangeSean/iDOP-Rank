@@ -4,11 +4,11 @@
 
 This repository accompanies *iDOP-Rank: tracing score changes to individual edges in directed biological networks* by Zishan Qian and Rongling Wu.
 
-## Software and tests for version 1.1.1
+## Software and tests for version 1.1.2
 
-This release updates [Figure 2](figures/current/Figure_2/README.md) and its [caption](figures/current/Figure_2/caption.txt). Panel c shows how many additional cases each step resolves. Panel e separates the three tests for shortlist retention from the outcomes observed after full refitting. The solver, study inputs and numerical results are unchanged.
+This release simplifies [Figure 1](figures/current/Figure_1/caption.txt) and [Figure 4](figures/current/Figure_4/caption.txt). The yeast example shows signed changes beside the corresponding proteins. The cancer panels share one set of method labels and mark medians and interquartile ranges directly. The solver, study inputs and numerical results are unchanged.
 
-[GitHub release v1.1.1](https://github.com/ChangeSean/iDOP-Rank/releases/tag/v1.1.1) · [Zenodo version history](https://doi.org/10.5281/zenodo.25759955)
+[GitHub release v1.1.2](https://github.com/ChangeSean/iDOP-Rank/releases/tag/v1.1.2) · [Zenodo version history](https://doi.org/10.5281/zenodo.25759955)
 
 The [MIT licence](LICENSE) covers the original implementation. [Data sources and terms](THIRD_PARTY_NOTICES.md) describe the study inputs. The synthetic examples and the [complete simulation screen](architecture/README.md) run without access to the empirical proteomes.
 
@@ -16,7 +16,7 @@ The [MIT licence](LICENSE) covers the original implementation. [Data sources and
 python -B architecture/check_screen.py
 ~~~
 
-This check reconstructs the two settings chosen from 13 tested combinations in Figure 6. For the empirical analyses, see the [source manifest](sources/Source_manifest.csv) and the [reproduction guide](REPRODUCIBILITY.md). Figure 4 shows TSG101, CRKL and CAD from left to right. Panels d–f use adjusted P values.
+This check reconstructs the two settings chosen from 13 tested combinations in Figure 6. For the empirical analyses, see the [source manifest](sources/Source_manifest.csv) and the [reproduction guide](REPRODUCIBILITY.md). See [Figures 1 and 4](REPRODUCIBILITY.md#figures-1-and-4) for instructions on using the accompanying figure data.
 
 ## Trace a nomination
 

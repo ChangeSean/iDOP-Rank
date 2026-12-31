@@ -50,42 +50,41 @@ def arrow(p,t,xrad=0,yrad=0,hue=mid,lw=.8,bend=0,size=7):
 def head(x,y,l,s):
     tx(x,y-.15,l,9.0,ink,True,'left')
     tx(x+5.2,y,s,7.2,ink,True,'left')
-head(.9,2.9,'a','Measured abundance')
-head(61.4,2.9,'b','Relative to euploid mean')
-head(.9,52.0,'c','Inferred iDOP edges')
-head(61.4,52.0,'d','Positive transfers (×10$^{-3}$)')
-head(120.75,2.9,'e','Full-network scores (×10$^{-3}$)')
+head(.9,2.9,'a','Abundance')
+head(61.4,2.9,'b','Relative change (%)')
+head(.9,52.0,'c','iDOP network')
+head(61.4,52.0,'d','Transfers (×10$^{-3}$)')
+head(120.75,2.9,'e','Scores (×10$^{-3}$)')
 cmap=LinearSegmentedColormap.from_list('response',['#22346E','#377DB8','#99C2E6','#F7F6F2','#F9CA80','#EC7341','#AC2A54'])
 # The measured subset is sorted by total abundance.
 pitch=4.50;top=7.2
 for i,(g,v) in enumerate(zip(G,centred)):
     y=top+(i+.5)*pitch
-    tx(11.2,y,g,6.4,navy if g=='PSP1' else ink,g=='PSP1','right')
-    for j,a in enumerate(v):rect(12.55+j*1.882,y-pitch*.485,1.84,pitch*.97,cmap(.5+a/4.8))
-for i in range(128):rect(12.55+i*22/128,41.4,22/128+.012,1.85,cmap(i/127))
-for x,val in [(12.55,'−2.4'),(23.55,'0'),(34.55,'2.4')]:tx(x,45.6,val,6.1)
-tx(46.7,43.3,'Centred log$_{2}$ level',6.5)
+    tx(53.6,y,g,6.55,navy if g=='PSP1' else ink,g=='PSP1')
+    for j,a in enumerate(v):rect(1.08+j*1.882,y-pitch*.485,1.84,pitch*.97,cmap(.5+a/4.8))
+for i in range(128):rect(3.85+i*22/128,41.4,22/128+.012,1.85,cmap(i/127))
+for x,val in [(3.85,'−2.4'),(14.85,'0'),(25.85,'2.4')]:tx(x,45.6,val,6.1)
+tx(38.10,43.3,'Centred log$_{2}$',6.65)
 colors={'ENO2':'#2356A1','RPS21A':'#7447A7','FBA1':'#C84A25','RPP1B':'#A53670',
         'RPP2B':'#935E16','PSP1':'#16293F','PRI1':'#327DB2'}
 # Display the ratio of adjusted group means minus one, signed in percent.
 change=100*(bal.aneuploid_mean/bal.euploid_mean-1)
 assert np.allclose(abs(change)/100,bal.prior,rtol=1.e-9)
-def mapx(z):return 89.7+1.505*z
-tx(111.1,2.9,'|Change|',6.6,mid,True)
+# Panels a and b share row labels and coordinates.
+def mapx(z):return 94.2+2.22*z
 for r0 in [-10,-5,0,5]:
     x=mapx(r0)
     line(x,top,x,top+pitch*7,mid if r0==0 else soft,.72 if r0==0 else .48,1)
     line(x,top+pitch*7,x,top+pitch*7+.7,mid,.48,1)
-    tx(x,top+pitch*7+2.8,str(r0).replace('-','−'),6.22)
-line(mapx(-12),top+pitch*7,mapx(7.5),top+pitch*7,mid,.55)
+    tx(x,top+pitch*7+3.35,str(r0).replace('-','−'),6.22)
+line(mapx(-14.85),top+pitch*7,mapx(10.1),top+pitch*7,mid,.55)
 for i,g in enumerate(G):
     y=top+(i+.5)*pitch
-    tx(69.86,y,g,6.4,colors[g],g=='PSP1','right')
     x=mapx(change[g])
     line(mapx(0),y,x,y,colors[g],2.0 if g=='PSP1' else 1.45)
     circ(x,y,1.15 if g=='PSP1' else .99,colors[g],white,.35)
-    tx(116.25,y,f'{abs(change[g]):.2f}%',6.38,colors[g],g=='PSP1','right')
-tx(86.0,45.6,'Change in mean abundance (%)',6.42)
+    side=1 if change[g]>=0 else -1
+    tx(x+side*1.90,y,f'{change[g]:+.2f}'.replace('-','−'),6.55,colors[g],g=='PSP1','left' if side==1 else 'right')
 # c and d have the same geometry. Only positive transfers appear in d.
 pos={'FBA1':(10.05,56.65),'ENO2':(6.80,72.35),'RPS21A':(18.30,82.45),
      'RPP1B':(22.75,67.25),'RPP2B':(36.10,56.75),'PSP1':(46.35,69.70),'PRI1':(37.35,82.45)}
@@ -118,8 +117,8 @@ subgraph(0,False)
 subgraph(60.5,True)
 # e. Each column orders the seven proteins from the highest to the lowest score.
 x1,x2=134.15,168.2
-tx(120.75,9.15,'Relative change',7.15,mid,True,'left')
-tx(181.7,9.15,'iDOP-Rank',7.15,mid,True,'right')
+tx(128.6,9.15,'Input',7.15,ink,True)
+tx(175.0,9.15,'iDOP-Rank',7.15,ink,True)
 order1=list(bal.prior.sort_values(ascending=False).index)
 order2=list(bal.idop_rank_score.sort_values(ascending=False).index)
 def link(x,y,X,Y,c,w,z):

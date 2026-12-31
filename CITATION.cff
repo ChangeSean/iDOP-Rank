@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite iDOP-Rank if you use this software. Record the revision used in your analysis."
 type: software
-version: "1.1.1"
+version: "1.1.2"
 license: MIT
 title: "iDOP-Rank"
 authors:

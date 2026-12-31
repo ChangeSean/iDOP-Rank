@@ -1,0 +1,5 @@
+Figure 4. Edge dependence and knockout sensitivity across cancer lineages.
+a–c, Ranks among 927 proteins (log scale). Shading marks the top 93, squares the best tied ranks. nRL uses symmetric normalization. DADA uses the same input as iDOP-Rank. d–f, Chronos effects by patient. Open circles show medians, thick bars the interquartile range and dashed lines the −0.5 threshold. We adjusted P values within each lineage. g, TSG101 rank after incoming edge deletion. h, CRKL inflow (blue) and outflow (purple). i, Each dot shows which input selected CAD in one of 500 paired resamples (relative change, log₂ contrast, both or neither).
+
+Alt text
+Deleting the ANXA5 edge moves TSG101 from 75th to 108th. CRKL rises to 57th and shows greater knockout sensitivity in head and neck models. With relative change, CAD makes the top 93 in 497 of 500 resamples.

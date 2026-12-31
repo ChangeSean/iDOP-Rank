@@ -52,18 +52,24 @@ def ranks(i,x,gene):
     t=t.copy()
     for k in ['nRL','DADA']:t[k]=read('comparison').set_index('gene').at[gene,k]
     label=t['context'].replace('Head and Neck','Head and neck')
-    panel('abc'[i],x,2.55,gene+'  ·  '+label)
     key=['idop_rank_position','relative_input_rank','degree_best','pagerank_best','ppr_rank','symmetric_rank','nRL','DADA']
-    labels=['iDOP-Rank','Input alone','Degree','PageRank','PPR','RL','nRL','DADA']
+    labels=['iDOP-Rank','Input','Degree','PageRank','PPR','RL','nRL','DADA']
     rows=len(labels)
     assert rows==len(key)==8
     top,h=5.8,26.5
-    a=ax(x+17.7,top,33.6,h)
+    # Share method labels and keep identical rank scales across the three columns.
+    start=17.7+i*55.0
+    text(start-2.3 if i else .85,2.55,'abc'[i],8.75,'left',True,'#101925')
+    text(start+20.9 if i else 33.6,2.55,gene+'  ·  '+label,7.3,b=True)
+    a=ax(start,top,41.8,h)
     a.set_xscale('log')
     a.set(xlim=(1,927),ylim=(rows-.5,-.5))
     simple(a)
-    a.set_yticks(range(rows),labels,fontsize=6.18)
-    a.get_yticklabels()[0].set_weight('bold')
+    if i==0:
+        a.set_yticks(range(rows),labels,fontsize=6.45)
+        a.get_yticklabels()[0].set_weight('bold')
+    else:
+        a.set_yticks([])
     band(a,[1,10,93,927]);a.xaxis.set_minor_locator(NullLocator())
     for j,k in enumerate(key):
         v=int(t[k])
@@ -71,8 +77,8 @@ def ranks(i,x,gene):
         a.hlines(j,1,927,lw=.53,color=line)
         a.hlines(j,1,v,lw=1.12,color=c)
         mark(a,v,j,'s' if j in [2,3] else 'o',c,15 if j==0 else 11)
-        text(x+55.9,top+(j+.5)*h/rows,str(v),6.30,b=v<=93,c=c)
-    a.set_xlabel('Rank among 927 proteins',labelpad=1.45)
+        text(start+47.0,top+(j+.5)*h/rows,str(v),6.42,b=v<=93,c=c)
+    if i==1:a.set_xlabel('Rank',labelpad=1.45)
 def distribution(i,x,gene):
     r=info.loc[gene]
     if r.q < .001:
@@ -80,12 +86,12 @@ def distribution(i,x,gene):
         q_text = mantissa+' × 10$^{'+str(int(exponent))+'}$'
     else:
         q_text = f'{r.q:.2f}' if r.q >= .995 else f'{r.q:.4f}'
-    panel('def'[i],x,42.95,gene+r'  ·  adjusted $\mathbfit{P}$ = '+q_text)
+    panel('def'[i],x,42.95,r'Adjusted $\mathbfit{P}$ = '+q_text)
     # Keep a common y scale. Each density has its own maximum width.
     pad=12 if i==0 else 8.4
     x0=x+pad
     width=58-pad
-    a=ax(x0,49.4,width,27.65)
+    a=ax(x0,46.7,width,30.35)
     a.set(xlim=(-.47,1.43),ylim=(-3.35,.21))
     a.axhline(-.5,color=orange,linestyle=(0,(3,2)),linewidth=.75,zorder=0)
     effects=read('effects')
@@ -108,15 +114,14 @@ def distribution(i,x,gene):
         a.hlines(mid,j-.41,j+.045,color='white',lw=2.15,zorder=4)
         a.hlines(mid,j-.41,j+.045,color=ink,lw=.9,zorder=5)
         a.scatter(j+.045,mid,marker='o',c='white',edgecolor=c,s=13,linewidths=.85,zorder=6)
-        text(x0+width*(j+.47)/1.90,46.6,'Median '+num(mid),6.5,c=c)
     group=r['context'].replace('Head and Neck','Head & neck')
     a.set_xticks([0,1],[f'{group} ({len(groups[0])})',f'Others ({len(groups[1])})'],fontsize=6.45)
     a.tick_params(axis='x',length=0,pad=3.1)
-    a.set_yticks(np.arange(-3.,.1,.5))
+    a.set_yticks([-3,-2,-1,-.5,0],['−3','−2','−1','−0.5','0'])
     if i==0:a.set_ylabel('Chronos gene effect',labelpad=1.25)
 def transfers(letter,x):
     r=info.loc['CRKL']
-    panel(letter,x,85.15,'CRKL  ·  Net '+num(r.net*1000.,2)+' × 10$^{-3}$')
+    panel(letter,x,85.15,'Net '+num(r.net*1000.,2)+' × 10$^{-3}$')
     t=read('crkl_transfers').sort_values(['side','flow'],ascending=[True,False])
     np.testing.assert_allclose(t.groupby('side').flow.sum().to_numpy(),[r.received,r.sent])
     np.testing.assert_allclose(r.p_relative+r.received-r.sent,r.idop_score)
@@ -136,7 +141,7 @@ def transfers(letter,x):
         text(x+58,top+(j+.5)*h/7,f'{z:+.2f}'.replace('-','−'),6.35,c=c,ha='right')
     a.set_xlabel('Transfer (×10$^{-3}$)',labelpad=1.45)
 def draws(letter,x):
-    panel(letter,x,85.15,'CAD  ·  Bootstrap selection')
+    panel(letter,x,85.15,'Bootstrap selection')
     t=read('resampling').iloc[0]
     both=int(t.relative_selected_of_500-t.entered_of_500)
     nrel,nlog=int(t.entered_of_500),int(t.log_selected_of_500-both)
@@ -147,31 +152,28 @@ def draws(letter,x):
     a=field(x+.4,88.4,58.8,34.5)
     step=1.29;size=2.85*step
     j=np.arange(500)
-    a.scatter(1.2+(j%25)*step,1.15+(j//25)*step,c=np.repeat(colors,counts),lw=0,s=(size*.85)**2)
+    a.scatter(1.65+(j%25)*step,2.28+(j//25)*step,c=np.repeat(colors,counts),lw=0,s=(size*.85)**2)
     for row,(lab,c,count) in enumerate(zip(tags,colors,counts)):
-        y=4.05+5.85*row
-        a.scatter(34.75,y,marker='s',s=22,fc=c,lw=0)
-        a.text(36.6,y,lab,fontsize=6.35,va='center',ha='left')
+        y=5.05+6.15*row
+        a.scatter(35.45,y,marker='s',s=22,fc=c,lw=0)
+        a.text(37.24,y,lab,fontsize=6.35,va='center',ha='left')
         a.text(57.6,y,str(count),fontsize=6.55,va='center',ha='right')
-    a.text(29.2,30.95,f'{int(t.relative_selected_of_500)}/500 selections with relative change',fontsize=6.55,ha='center',va='center',color=blue,weight='bold')
 def edge_check(letter,x):
-    panel(letter,x,85.15,'TSG101  ·  Edge removal')
+    panel(letter,x,85.15,'Edge removal')
     t=read('removed').set_index('removed_sources')
     order=['none','ANXA5','MAPK1','ANXA5|MAPK1']
-    a=ax(x+17.7,92.35,33.6,22.2)
+    a=ax(x+17.7,88.4,33.6,26.15)
     a.set(xlim=(1,140),ylim=(3.5,-.5))
     simple(a);a.set_yticks(range(4),['None','ANXA5','MAPK1','Both'])
     band(a,[1,50,93,140])
-    text(x+10,89.35,'Removed',6.45)
-    text(x+34.5,89.35,'Rank',6.45)
     for j,k in enumerate(order):
         r=int(t.loc[k,'rank'])
         c=blue if r<=93 else gray
         a.hlines(j,1,140,color=line,lw=.6)
         a.hlines(j,1,r,color=c,lw=1.22)
         mark(a,r,j,'o',c,17)
-        text(x+55.9,92.35+(j+.5)*22.2/4,str(r),6.8,b=r<=93,c=c)
-    a.set_xlabel('Rank after edge removal',labelpad=1.45)
+        text(x+55.9,88.4+(j+.5)*26.15/4,str(r),6.8,b=r<=93,c=c)
+    a.set_xlabel('Rank',labelpad=1.45)
 columns=[('TSG101',edge_check),('CRKL',transfers),('CAD',draws)]
 for i,(gene,detail) in enumerate(columns):
     ranks(i,i*cw,gene)

@@ -1,0 +1,4 @@
+Figure 1. Score transfers in yeast. a, Median-centred log₂ abundances in 24 isolates ordered by total abundance. b, Adjusted aneuploid means relative to euploid means. Each input is the absolute percentage change divided by 100. c,d, Eleven inferred edges and five positive transfers among seven proteins. e, Full-network scores ranked within these seven. Rings mark degree at or below the median (58).
+
+Alt text
+PSP1 abundance is 3.26% lower in aneuploid isolates. PSP1 rises from sixth to second with inflow from PRI1 and other proteins.
